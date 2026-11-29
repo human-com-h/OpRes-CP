@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software or benchmark suite, please cite the OpRes-CP manuscript and software archive."
 title: "OpRes-CP: Physics-as-Scale vs. Ensembles-as-Scale — Signed Residual Lifting for Simultaneous Conformal Bands"
+version: "1.1.0"
 type: software
 authors:
   - family-names: Hao

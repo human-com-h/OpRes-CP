@@ -7,7 +7,7 @@
 \setlength{\tabcolsep}{2.5pt}
 \caption{Unstructured 2D elasticity \texttt{Vector SA-AMG-V2} multiscale scaling across five refined perforated-plate meshes ($1{,}018$--$40{,}692$ free DOFs; min interior angle $30.9$--$32.6^\circ$). Log--log CPU runtime slopes: \texttt{SA-AMG} solve $\beta=1.005$, total (setup+solve) $\beta=1.110$ vs.\ exact \texttt{spsolve} $\beta=1.302$. Five-seed global energy contraction $\|I - B_h \mathbf K_h\|_{\mathbf K_h}$ is $100.0\%$ below unity on ID ($0.600$ mean, $0.693$ max), Paired Fine ($0.636$), and OOD-Lam\'e ($0.763$, max $0.862$).}
 \label{tab:opres-elasticity-amg}
-\fitcmametable{%
+\fittable{%
 \begin{tabular}{lrrrrrrrr}
 \toprule
 Mesh & Nodes & Free DOFs & Min ang. & $C_G / C_O$ & AMG solve (ms) & AMG tot.\ (ms) & \texttt{spsolve} (ms) & $\|I - B_h \mathbf K_h\|_{\mathbf K_h}$ \\
@@ -28,7 +28,7 @@ M5 & 20,463 & 40,692 & 31.7$^\circ$ & 1.370/2.720 & 24.50 & 266.55 & 232.52 & 0.
 \setlength{\tabcolsep}{2.2pt}
 \caption{Five-seed temporal discretization convergence of the causal residual lifts. Left: Burgers semi-Lagrangian substep count $K_{\rm sub}\in\{1,2,4,8,16\}$ (reporting non-folded CFL pass rate, signed recovery, ID coverage, matched-$90\%$ width, and P50 CPU trajectory ms; $K_{\rm sub}=4$ eliminates characteristic folding at minor cost). Right: Allen--Cahn Strang internal substeps $K_{\rm str}\in\{1,2,4\}$ (confirming $K_{\rm str}=1$ sufficiency) and frame spacing $\Delta t\in\{0.05,0.10,0.20\}$ confirming second-order $O(\Delta t^2)$ truncation convergence ($\|B_h\tau_h\|_2/\|u\|_2$ scales $\approx 4\times$ per doubling).}
 \label{tab:opres-time-conv}
-\fitcmametable{%
+\fittable{%
 \begin{tabular}{lrrrrrllrrr}
 \toprule
 \multicolumn{6}{c}{Burgers $64$ substep convergence ($K_{\rm sub}$)} & \multicolumn{5}{c}{Allen--Cahn $64^2$ Strang ($K_{\rm str}$ \& $\Delta t$)} \\
@@ -51,7 +51,7 @@ $K_{\rm sub}$ & Non-fold & $\cos(Z_h,e_h)$ & Rel.\ err & Cov./m90 w & ms & Horiz
 \setlength{\tabcolsep}{2.0pt}
 \caption{Enriched Cal-only physical residual fingerprints under noisy spectral overlap (top, AUROC / point-failure AURC / accepted cov.\ at $5\%$ ID rejection) and Val-anchored exchangeable physics-adaptive mixture $\lambda(A)\in[\lambda_{\min},0.85]$ preserving Theorem~\ref{thm:fixed} ID validity (bottom, coverage \% / actual width across five seeds).}
 \label{tab:opres-physics-gate}
-\fitcmametable{%
+\fittable{%
 \begin{tabular}{llrrrrr}
 \toprule
 Protocol ($\eta_{\rm noise}$) & Cal-only gate & AUROC & FPR@95 & AURC (pt) & AURC (mc) & Acc.\ cov. \\

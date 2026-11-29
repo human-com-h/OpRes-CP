@@ -18,6 +18,11 @@ SCRIPTS = [
     "rev2_tables_figures.py",
     "rev3_tables_figures.py",
     "rev4_tables_figures.py",
+    "rev5_tables_figures.py",
+    "rev6_tables_figures.py",
+    "rev7_tables_figures.py",
+    "rev8_tables.py",
+    "rev9_tables.py",
 ]
 
 
@@ -46,8 +51,26 @@ def main() -> None:
         "rev4_main_tables.tex",
         "rev4_appendix_tables.tex",
         "rev4_sec2_positioning.tex",
+        "rev5_sa_amg_spec.tex",
+        "rev5_prop3_table.tex",
+        "rev5_elasticity_main.tex",
+        "rev5_elasticity_supp_tables.tex",
+        "rev6_prop3_table.tex",
+        "rev6_gates_table.tex",
+        "rev6_elasticity_main.tex",
+        "rev6_cantilever_main.tex",
+        "rev6_elasticity_supp_tables.tex",
+        "rev7_gates_table.tex",
+        "rev7_elasticity_supp_tables.tex",
+        "rev7_prop3_table.tex",
+        "rev8_prop3_table.tex",
+        "rev8_v2_v3_v4_main.tex",
+        "rev8_v2_v3_v4_supp.tex",
+        "rev9_prop3_table.tex",
+        "rev9_wcp_unified.tex",
     }
     expected_figs = {
+        "fig0_mechanism_pipeline.pdf",
         "fig7_fidelity_bands.pdf",
         "fig8_stress_and_amg.pdf",
         "fig9_rev3_diagnostics.pdf",

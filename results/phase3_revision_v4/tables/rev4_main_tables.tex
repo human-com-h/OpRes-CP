@@ -4,7 +4,7 @@
 \setlength{\tabcolsep}{1.6pt}
 \caption{Five-seed 2D plane-strain linear elasticity FEM benchmark on $\Omega=(0,1)^2\setminus B_{0.20}(0.5,0.5)$ around a single frozen Vector DeepONet ($\alpha=0.10$; coarse calibration grid $\mathcal{T}_c$: $1{,}164$ nodes, fine paired grid $\mathcal{T}_f$: $4{,}144$ nodes). Entries report simultaneous coverage (\%) / matched-$90\%$ full width for both vector displacement $\mathbf u_h$ and derived von Mises stress $\sigma_{\rm vM}$. Classical mesh-dependent BR and ZZ estimators collapse under zero-shot $h\to h/2$ transfer, and \texttt{Jha Corr.+Unif-CP} drops to $8.56\%$ von Mises coverage under OOD-Lam\'e ($\nu_{\rm P}\in[0.34,0.43]$), whereas \texttt{OpRes-CP (SA-AMG-V2)} narrows ID bands $4.5$--$4.8\times$ vs.\ the 5-member ensemble and retains $93.00\%$ OOD von Mises coverage.}
 \label{tab:opres-elasticity}
-\fitcmametable{%
+\fittable{%
 \begin{tabular}{lrrrrrr}
 \toprule
  & \multicolumn{3}{c}{Vector displacement $\mathbf u_h$ (cov.\ / m90 w)} & \multicolumn{3}{c}{Derived von Mises stress $\sigma_{\rm vM}$ (cov.\ / m90 w)} \\
@@ -31,7 +31,7 @@ OpRes-CP (Exact $K^{-1}$) & 89.12/0.1849 & 75.92/0.2039 & 97.92/0.3959 & 89.80/1
 \setlength{\tabcolsep}{1.8pt}
 \caption{Top: Five-seed exact discrete nonlinear remainder decomposition verifying quadratic scaling ($N_h \propto \|e_h\|_2^2$, log--log slope $\approx 2$) and explaining fine-grid U-Net breakdown when errors exit the first-order neighborhood. Bottom: Five-seed comparison against Jha-style~\cite{jha2024residual} variational point correction ($\widehat U_h - B_h R_h$): point rel.\ $L^2$ (\%) / simultaneous cov.\ (\%) / matched-$90\%$ width (plus single-case P50 ms).}
 \label{tab:opres-nonlinear-jha}
-\fitcmametable{%
+\fittable{%
 \begin{tabular}{llrrrrr}
 \toprule
 \multicolumn{7}{l}{\textbf{(A) Exact discrete residual decomposition ($Z_h = B_h L_h^{\rm lin}e_h + B_h G_h + B_h N_h + B_h \tau_h$):}} \\

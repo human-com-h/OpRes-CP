@@ -293,7 +293,7 @@ def update_promoted_and_revision_tables(t2):
     """Update phase3_promoted_tables.tex (add LSCI cal. band row & Burgers U-Net note)
     and phase3_revision_tables.tex (append tab:opres-lsci-fair while preserving tab:opres-lsci untouched)."""
     # 1) phase3_promoted_tables.tex
-    p_path = PAPER_TBL / "phase3_promoted_tables.tex"
+    p_path = PAPER_TBL / "phase3_promoted_tables.tex" if _HAS_PAPER else (REV_TBL / "phase3_promoted_tables.tex")
     if not p_path.is_file():
         p_path = REV_TBL / "phase3_promoted_tables.tex"
     if p_path.is_file():
@@ -345,7 +345,7 @@ def update_promoted_and_revision_tables(t2):
             (d / "phase3_promoted_tables.tex").write_text(txt, encoding="ascii")
 
     # 2) phase3_revision_tables.tex: append tab:opres-lsci-fair right after tab:opres-lsci without modifying tab:opres-lsci
-    r_path = PAPER_TBL / "phase3_revision_tables.tex"
+    r_path = PAPER_TBL / "phase3_revision_tables.tex" if _HAS_PAPER else (REV_TBL / "phase3_revision_tables.tex")
     if not r_path.is_file():
         r_path = REV_TBL / "phase3_revision_tables.tex"
     if r_path.is_file():
@@ -354,13 +354,22 @@ def update_promoted_and_revision_tables(t2):
         if r"\label{tab:opres-lsci-fair}" in rtxt:
             # Replace existing block safely by finding \label{tab:opres-lsci-fair}
             lpos = rtxt.index(r"\label{tab:opres-lsci-fair}")
-            idx0 = rtxt.rindex(r"\begin{table*}", 0, lpos)
-            idx1 = rtxt.index(r"\end{table*}", lpos) + len(r"\end{table*}")
+            pos_star = rtxt.rfind(r"\begin{table*}", 0, lpos)
+            pos_single = rtxt.rfind(r"\begin{table}", 0, lpos)
+            idx0 = max(pos_star, pos_single)
+            assert idx0 >= 0, r"\begin{table} or \begin{table*} not found before tab:opres-lsci-fair"
+            is_star = (idx0 == pos_star)
+            end_tag = r"\end{table*}" if is_star else r"\end{table}"
+            idx1 = rtxt.index(end_tag, lpos) + len(end_tag)
             rtxt = rtxt[:idx0] + t_fair + rtxt[idx1:]
         else:
             marker = r"\label{tab:opres-lsci}"
             m_pos = rtxt.index(marker)
-            end_pos = rtxt.index(r"\end{table*}", m_pos) + len(r"\end{table*}")
+            end_star = rtxt.find(r"\end{table*}", m_pos)
+            end_single = rtxt.find(r"\end{table}", m_pos)
+            candidates = [p + len(tag) for p, tag in ((end_star, r"\end{table*}"), (end_single, r"\end{table}")) if p >= 0]
+            assert candidates, r"Closing \end{table} not found after tab:opres-lsci"
+            end_pos = min(candidates)
             rtxt = rtxt[:end_pos] + "\n\n" + t_fair + rtxt[end_pos:]
         for d in (PAPER_TBL, REV_TBL, REPLAY_TBL, TBL_OUT):
             d.mkdir(parents=True, exist_ok=True)

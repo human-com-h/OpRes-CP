@@ -1,4 +1,4 @@
-"""Phase 3 Revision v4 (CMAME Final): Unified orchestrator for Tasks 1-3 + Tables/Figures.
+"""Phase 3 Extended Benchmark Suite: Unified orchestrator for Tasks 1-3 + Tables/Figures.
 
 Usage:
   python -X utf8 scripts/phase3_revision_v4.py
@@ -24,7 +24,7 @@ from rev4_task3_physics_gate import run_task3_physics_gate
 
 
 def main():
-    parser = argparse.ArgumentParser(description="OpRes-CP Revision v4 (CMAME).")
+    parser = argparse.ArgumentParser(description="OpRes-CP FEM & Operator-Bridge Suite.")
     parser.add_argument("--tasks", nargs="+", default=["1", "2", "3", "tf"],
                         choices=["1", "2", "3", "tf"], help="Subset of steps to execute.")
     parser.add_argument("--workers", type=int, default=6, help="CPU process pool workers.")

@@ -7,7 +7,7 @@
   Part C: SPD-preconditioned PCG-2 (SPD-AMG-PCG2) theoretical verification via Power Iteration:
           exact condition number kappa(M_h A_h), Chebyshev energy contraction bound delta_PCG^(2),
           100% empirical compliance check, and exact degree-1 positive homogeneity (< 1e-13).
-  Part D: Extended Jha-style (CMAME 2024) variational point-corrector comparisons on Darcy 64^2 and Burgers 64.
+  Part D: Extended Jha-style (Jha et al., 2024) variational point-corrector comparisons on Darcy 64^2 and Burgers 64.
 
 Strictly zero backbone retraining; formal seeds [42, 137, 314, 271, 811].
 Outputs written to results/phase3_revision_v4/task2_nonlinear_pcg_jha.json.

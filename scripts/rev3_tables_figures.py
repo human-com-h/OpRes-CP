@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Revision v3 LaTeX tables, fig9_rev3_diagnostics, and CMAME Graphical Abstract."""
+"""Generate Revision v3 LaTeX tables, fig9_rev3_diagnostics, and Graphical Abstract."""
 from __future__ import annotations
 
 import json
@@ -19,14 +19,14 @@ R3_DIR = ROOT / "results" / "phase3_revision_v3"
 R2_DIR = ROOT / "results" / "phase3_revision_v2"
 OUT_TBL_R3 = R3_DIR / "tables"
 OUT_FIG_R3 = R3_DIR / "figures"
-_HAS_CMAME = (ROOT / "paper_cmame").is_dir()
-CMAME_TBL = ROOT / "paper_cmame" / "tables" if _HAS_CMAME else ROOT / "outputs" / "tables"
-CMAME_FIG = ROOT / "paper_cmame" / "figures" if _HAS_CMAME else ROOT / "outputs" / "figures"
-SUB_PKG = ROOT / "paper_cmame" / "submission_package" if _HAS_CMAME else ROOT / "outputs" / "submission_package"
+_HAS_MANUSCRIPT = (ROOT / "manuscript").is_dir()
+PUB_TBL = ROOT / "manuscript" / "tables" if _HAS_MANUSCRIPT else ROOT / "outputs" / "tables"
+PUB_FIG = ROOT / "manuscript" / "figures" if _HAS_MANUSCRIPT else ROOT / "outputs" / "figures"
+SUB_PKG = ROOT / "manuscript" / "submission_package" if _HAS_MANUSCRIPT else ROOT / "outputs" / "submission_package"
 
-for d in (OUT_TBL_R3, OUT_FIG_R3, CMAME_TBL, CMAME_FIG):
+for d in (OUT_TBL_R3, OUT_FIG_R3, PUB_TBL, PUB_FIG):
     d.mkdir(parents=True, exist_ok=True)
-if _HAS_CMAME:
+if _HAS_MANUSCRIPT:
     SUB_PKG.mkdir(parents=True, exist_ok=True)
 
 # Match scripts/phase3_figures.py visual style
@@ -75,15 +75,15 @@ def fmt_val(stat: dict, dec: int = 4, pct: bool = False) -> str:
 
 def write_both(rel_name: str, text: str) -> None:
     (OUT_TBL_R3 / rel_name).write_text(text, encoding="utf-8")
-    (CMAME_TBL / rel_name).write_text(text, encoding="utf-8")
+    (PUB_TBL / rel_name).write_text(text, encoding="utf-8")
 
 
 def read_base_table_tex(name: str) -> str:
-    """Read clean base table from paper/tables or results/phase3_revision/tables with CMAME syntax."""
+    """Read clean base table from paper/tables or results/phase3_revision/tables with clean LaTeX syntax."""
     candidates = [
         ROOT / "paper" / "tables" / name,
         ROOT / "results" / "phase3_revision" / "tables" / name,
-        CMAME_TBL / name,
+        PUB_TBL / name,
     ]
     src_path = next((p for p in candidates if p.is_file()), None)
     if src_path is None:
@@ -108,7 +108,7 @@ def replace_table_by_label(doc: str, label: str, new_block: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# 1. Update paper_cmame/tables/phase3_rev2_main_tables.tex
+# 1. Update outputs/tables/phase3_rev2_main_tables.tex
 # ---------------------------------------------------------------------------
 def build_rev2_main_tables(t1_v2: dict, t1_v3: dict) -> None:
     orig = read_base_table_tex("phase3_rev2_main_tables.tex")
@@ -226,7 +226,7 @@ def build_rev2_main_tables(t1_v2: dict, t1_v3: dict) -> None:
 
 
 # ---------------------------------------------------------------------------
-# 2. Update paper_cmame/tables/phase3_revision_tables.tex (tab:opres-lsci-fair)
+# 2. Update outputs/tables/phase3_revision_tables.tex (tab:opres-lsci-fair)
 # ---------------------------------------------------------------------------
 def build_rev_tables(t2_v3: dict) -> None:
     orig = read_base_table_tex("phase3_revision_tables.tex")
@@ -311,8 +311,8 @@ def build_promoted_tables(t2_v3: dict) -> None:
         f"{fmt_val(a_id['coverage'],2,True)} / {fmt_val(a_id['matched90_width'],4)} & "
         f"{fmt_val(a_oa['coverage'],2,True)} \\\\"
     )
-    updated, n = re.subn(r"LSCI \(cal\.\\ band\)\$\^\\dagger\$.*?\\\\", lambda _: new_row, orig, count=1)
-    assert n == 1, "Failed to replace LSCI (cal. band) row"
+    updated, n = re.subn(r"LSCI \((?:cal\.\\|Val-Fit) band\)\$\^\\dagger\$.*?\\\\", lambda _: new_row, orig, count=1)
+    assert n == 1, "Failed to replace LSCI band row"
     updated = updated.replace(
         r"LSCI (cal.\ band) evaluates the same whole-field rectangular event using all 500 locally weighted calibration residuals",
         r"LSCI (Val-Fit band) fits local coordinate scale on disjoint Validation residuals (eliminating in-sample denominator leakage) and calibrates with the exact weighted max-conformal quantile on 500 Cal residuals",
@@ -348,7 +348,7 @@ U-Net & Reaction OOD & 83.96 / 0.0585 & 96.44 / 0.0673 & 85.12 / 0.0581 & 58.36 
 \bottomrule
 \end{tabular}
 \end{table}"""
-    # Wait: CMAME prefers NO vertical rules (|), so replace cc|cc with cccc!
+    # Prefer booktabs WITHOUT vertical rules (|), so replace cc|cc with cccc!
     new_horizon = new_horizon.replace(r"\begin{tabular}{llcc|cc}", r"\begin{tabular}{llcccc}")
     updated = replace_table_by_label(orig, "tab:opres-horizon", new_horizon)
     write_both("phase3_main_tables.tex", updated)
@@ -356,7 +356,7 @@ U-Net & Reaction OOD & 83.96 / 0.0585 & 96.44 / 0.0673 & 85.12 / 0.0581 & 58.36 
 
 
 # ---------------------------------------------------------------------------
-# 5. Build NEW paper_cmame/tables/phase3_rev3_tables.tex
+# 5. Build NEW outputs/tables/phase3_rev3_tables.tex
 # ---------------------------------------------------------------------------
 def build_rev3_tables(t1_v3: dict, t3_v3: dict) -> None:
     blocks = ["% Auto-generated Revision v3 tables from task1_opnorm_gamma.json and task3_kernel_horizon.json\n"]
@@ -503,21 +503,21 @@ def build_rev3_tables(t1_v3: dict, t3_v3: dict) -> None:
     print("Wrote phase3_rev3_tables.tex")
 
 
-def wrap_all_cmame_tables() -> None:
-    """Wrap all tabular blocks in paper_cmame/tables/*.tex with \\fitcmametable{...} to avoid Overfull hbox."""
-    for p in sorted(CMAME_TBL.glob("*.tex")):
+def wrap_all_tables() -> None:
+    """Wrap all tabular blocks in output tables/*.tex with \\fittable{...} to avoid Overfull hbox."""
+    for p in sorted(PUB_TBL.glob("*.tex")):
         txt = p.read_text(encoding="utf-8")
-        if r"\fitcmametable{" in txt:
+        if r"\fittable{" in txt:
             continue
         # Wrap only top-level \begin{tabular}...\end{tabular} inside tables
         new_txt = re.sub(
             r"(\\begin\{tabular\}.*?\\end\{tabular\})",
-            r"\\fitcmametable{%\n\1%\n}",
+            r"\\fittable{%\n\1%\n}",
             txt,
             flags=re.S,
         )
         p.write_text(new_txt, encoding="utf-8")
-    print("Wrapped CMAME tables with \\fitcmametable")
+    print("Wrapped tables with \\fittable")
 
 
 # ---------------------------------------------------------------------------
@@ -610,13 +610,13 @@ def plot_fig9(t1_v3: dict, t3_v3: dict) -> None:
 
     for ext in ("pdf", "png"):
         fig.savefig(OUT_FIG_R3 / f"fig9_rev3_diagnostics.{ext}", bbox_inches="tight")
-        fig.savefig(CMAME_FIG / f"fig9_rev3_diagnostics.{ext}", bbox_inches="tight")
+        fig.savefig(PUB_FIG / f"fig9_rev3_diagnostics.{ext}", bbox_inches="tight")
     plt.close(fig)
     print("Saved fig9_rev3_diagnostics.{pdf,png}")
 
 
 # ---------------------------------------------------------------------------
-# 7. Plot CMAME Graphical Abstract (>= 1328 px width, horizontal layout)
+# 7. Plot Graphical Abstract (>= 1328 px width, horizontal layout)
 # ---------------------------------------------------------------------------
 def plot_graphical_abstract() -> None:
     fig, ax = plt.subplots(figsize=(11.2, 4.3), dpi=350)
@@ -705,8 +705,8 @@ def plot_graphical_abstract() -> None:
 
     for ext in ("pdf", "png"):
         fig.savefig(OUT_FIG_R3 / f"graphical_abstract.{ext}", bbox_inches="tight")
-        fig.savefig(CMAME_FIG / f"graphical_abstract.{ext}", bbox_inches="tight")
-        if _HAS_CMAME:
+        fig.savefig(PUB_FIG / f"graphical_abstract.{ext}", bbox_inches="tight")
+        if _HAS_MANUSCRIPT:
             fig.savefig(SUB_PKG / f"graphical_abstract.{ext}", bbox_inches="tight")
     plt.close(fig)
     print("Saved graphical_abstract.{pdf,png}")
@@ -735,21 +735,21 @@ def collect_manuscript_figures(tex_path: Path) -> list[str]:
 
 
 def export_ordered_figures() -> None:
-    """Export ordered Figure_1..N.{pdf,png} into paper_cmame/submission_package/."""
-    main_tex = ROOT / "paper_cmame" / "main.tex"
+    """Export ordered Figure_1..N.{pdf,png} into outputs/figures/."""
+    main_tex = ROOT / "manuscript" / "main.tex"
     if not main_tex.is_file():
-        print("[skip] paper_cmame/main.tex not present; skipping ordered manuscript figure export.")
+        print("[skip] manuscript/main.tex not present; skipping ordered manuscript figure export.")
         return
     figs = collect_manuscript_figures(main_tex)
     for idx, fname in enumerate(figs, 1):
-        src_pdf = CMAME_FIG / fname
+        src_pdf = PUB_FIG / fname
         if not src_pdf.is_file():
-            src_pdf = CMAME_FIG / f"{Path(fname).stem}.pdf"
+            src_pdf = PUB_FIG / f"{Path(fname).stem}.pdf"
         assert src_pdf.is_file(), f"Missing manuscript figure PDF: {src_pdf}"
         dst_pdf = SUB_PKG / f"Figure_{idx}.pdf"
         shutil.copy2(src_pdf, dst_pdf)
 
-        src_png = CMAME_FIG / f"{src_pdf.stem}.png"
+        src_png = PUB_FIG / f"{src_pdf.stem}.png"
         if not src_png.is_file():
             # Also check results/phase3_figures/ if PNG already exists at 300 dpi
             alt_png = ROOT / "results" / "phase3_figures" / f"{src_pdf.stem}.png"
@@ -757,7 +757,7 @@ def export_ordered_figures() -> None:
                 shutil.copy2(alt_png, src_png)
             else:
                 subprocess.run(
-                    ["pdftoppm", "-png", "-r", "300", "-singlefile", str(src_pdf), str(CMAME_FIG / src_pdf.stem)],
+                    ["pdftoppm", "-png", "-r", "300", "-singlefile", str(src_pdf), str(PUB_FIG / src_pdf.stem)],
                     check=True,
                 )
         dst_png = SUB_PKG / f"Figure_{idx}.png"
@@ -776,7 +776,7 @@ def main() -> None:
     build_promoted_tables(t2_v3)
     build_main_tables()
     build_rev3_tables(t1_v3, t3_v3)
-    wrap_all_cmame_tables()
+    wrap_all_tables()
     plot_fig9(t1_v3, t3_v3)
     plot_graphical_abstract()
     export_ordered_figures()

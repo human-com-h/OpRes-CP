@@ -203,6 +203,71 @@ def check_summary_integrity() -> str:
     return f"{len(required)} artifacts verified; headline shrinks & ratios match manuscript"
 
 
+def check_extended_v5_v9_audit() -> str:
+    ext_files = [
+        "results/phase3_revision_v5/task1_theory_bridge.json",
+        "results/phase3_revision_v5/task2_elasticity_v5.json",
+        "results/phase3_revision_v6/task1_prop3_joint.json",
+        "results/phase3_revision_v6/task2_splitfit_gates.json",
+        "results/phase3_revision_v6/task3_plate_2x2_mabtoul.json",
+        "results/phase3_revision_v6/task4_cantilever_fem.json",
+        "results/phase3_revision_v7/task1_certified_opnorms.json",
+        "results/phase3_revision_v7/task2_cantilever_ood_tiers.json",
+        "results/phase3_revision_v8/task1_v2_v3_v4_bridge.json",
+        "results/phase3_revision_v9/task1_label_free_cert.json",
+        "results/phase3_revision_v9/task2_wcp_diagnostics.json",
+        "results/phase3_revision_v9/task3_cantilever_overlap_gate.json",
+    ]
+    for rel in ext_files:
+        p = ROOT / rel
+        assert p.is_file(), f"Missing extended summary: {rel}"
+        json.loads(p.read_text(encoding="utf-8"))
+
+    # 1) Corollary 1 label-free online sharpness certificate: 375/375 = 100.0% compliant
+    cert = json.loads((ROOT / "results/phase3_revision_v9/task1_label_free_cert.json").read_text(encoding="utf-8"))
+    total_n = sum(v["n"] for v in cert["summary"].values())
+    assert total_n == 375, f"Expected 375 certificate instances, got {total_n}"
+    for grp, v in cert["summary"].items():
+        assert abs(v["compliance_f64"]["mean"] - 1.0) < 1e-12, f"{grp} compliance {v['compliance_f64']}"
+        ex = v["max_excess_f64"]["max"] if isinstance(v["max_excess_f64"], dict) else v["max_excess_f64"]
+        assert ex <= 1e-12, f"{grp} max_excess_f64 {ex}"
+    assert cert["max_exact_tau_rel"] < 1e-9, f"max_exact_tau_rel={cert['max_exact_tau_rel']}"
+
+    # 2) 3-RBM SA-AMG V2/V3/V4 bridge self-consistency on Plate & 4:1 Cantilever
+    v8 = json.loads((ROOT / "results/phase3_revision_v8/task1_v2_v3_v4_bridge.json").read_text(encoding="utf-8"))
+    for dom in ("plate", "cantilever"):
+        disp = v8[dom]["summary"]["splits"]["id"]["displacement"]
+        for ver in ("v2", "v3", "v4", "exact"):
+            cov = disp[ver]["coverage"]["mean"]
+            wid = disp[ver]["matched90_width"]["mean"]
+            assert 0.85 <= cov <= 0.95 and math.isfinite(wid) and wid > 0.0, f"{dom}/{ver}: cov={cov}, wid={wid}"
+    assert 0.10 <= v8["plate"]["summary"]["splits"]["id"]["displacement"]["v4"]["matched90_width"]["mean"] <= 0.115
+    assert 4.20 <= v8["cantilever"]["summary"]["splits"]["id"]["displacement"]["v4"]["matched90_width"]["mean"] <= 4.60
+
+    # 3) Additive GBT WCP diagnostics (transductive & split_fit) across all 3 overlap regimes
+    wcp = json.loads((ROOT / "results/phase3_revision_v9/task2_wcp_diagnostics.json").read_text(encoding="utf-8"))
+    for reg in ("darcy_ood_a", "burgers_visc_overlap", "allen_cahn_react_overlap"):
+        gbt_keys = [k for k in wcp["summary"][reg] if "Additive GBT (d=1)" in k]
+        assert gbt_keys, f"Missing Additive GBT in {reg}"
+        entry = wcp["summary"][reg][gbt_keys[0]]
+        assert "transductive" in entry and "split_fit" in entry, f"Missing splits in {reg}"
+        for mode in ("transductive", "split_fit"):
+            assert 0.80 <= entry[mode]["coverage"]["mean"] <= 0.98
+            assert entry[mode]["infinite_rate"]["mean"] == 0.0
+
+    # 4) Cantilever parameter-overlap local stiffness anomaly gating
+    gate = json.loads((ROOT / "results/phase3_revision_v9/task3_cantilever_overlap_gate.json").read_text(encoding="utf-8"))
+    for reg in ("soften_0.5x", "stiffen_2.0x"):
+        d = gate["summary"][reg]
+        assert "ungated_cov" in d and "gates" in d
+        for gname, gvals in d["gates"].items():
+            auroc = gvals["auroc"]["mean"]
+            assert 0.0 <= auroc <= 1.0, f"Invalid AUROC in {reg}/{gname}: {auroc}"
+        assert d["gates"]["phys_rms_z"]["auroc"]["mean"] > 0.80
+
+    return f"12 extended JSONs OK; Cert 375/375 (tau_rel={cert['max_exact_tau_rel']:.2e}); V2-V4/WCP/Gate consistent"
+
+
 def main() -> None:
     t0 = perf_counter()
     checks = [
@@ -211,6 +276,7 @@ def main() -> None:
         ("3. SPD-AMG-PCG2 (Proposition 2)", check_spd_amg_pcg2),
         ("4. Structured PDE Operators Smoke", check_structured_pde_ops),
         ("5. Summary JSON/CSV Consistency", check_summary_integrity),
+        ("6. Extended Cert/Bridge/WCP/Gate", check_extended_v5_v9_audit),
     ]
     print("=" * 88)
     print("OpRes-CP Tier 1 Quick Verification (CPU-only, Zero Frozen Weights)")
@@ -233,7 +299,7 @@ def main() -> None:
         print(f"  [{status}] {name:<35} ({dt:>6}) | {detail}")
     print("=" * 88)
     total = perf_counter() - t0
-    print(f"Result: {'FAIL' if failed else 'ALL 5 CHECKS PASS'} in {total:.2f}s")
+    print(f"Result: {'FAIL' if failed else f'ALL {len(checks)} CHECKS PASS'} in {total:.2f}s")
     if failed:
         raise SystemExit(1)
 

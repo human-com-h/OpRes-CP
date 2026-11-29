@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generate Revision v4 LaTeX tables, updated fig7, fig10_elasticity_fem,
-updated CMAME Graphical Abstract, and ordered submission_package/Figure_1..10.
+updated Graphical Abstract, and ordered submission_package/Figure_1..10.
 
 Pure ASCII in all generated .tex files for seamless pdflatex compilation.
-All tabular blocks wrapped in \\fitcmametable{...} to guarantee 0 Overfull hbox.
+All tabular blocks wrapped in \\fittable{...} to guarantee 0 Overfull hbox.
 """
 from __future__ import annotations
 
@@ -27,14 +27,14 @@ R3_DIR = ROOT / "results" / "phase3_revision_v3"
 R4_DIR = ROOT / "results" / "phase3_revision_v4"
 OUT_TBL = R4_DIR / "tables"
 OUT_FIG = R4_DIR / "figures"
-_HAS_CMAME = (ROOT / "paper_cmame").is_dir()
-CMAME_TBL = ROOT / "paper_cmame" / "tables" if _HAS_CMAME else ROOT / "outputs" / "tables"
-CMAME_FIG = ROOT / "paper_cmame" / "figures" if _HAS_CMAME else ROOT / "outputs" / "figures"
-SUB_PKG = ROOT / "paper_cmame" / "submission_package" if _HAS_CMAME else ROOT / "outputs" / "submission_package"
+_HAS_MANUSCRIPT = (ROOT / "manuscript").is_dir()
+PUB_TBL = ROOT / "manuscript" / "tables" if _HAS_MANUSCRIPT else ROOT / "outputs" / "tables"
+PUB_FIG = ROOT / "manuscript" / "figures" if _HAS_MANUSCRIPT else ROOT / "outputs" / "figures"
+SUB_PKG = ROOT / "manuscript" / "submission_package" if _HAS_MANUSCRIPT else ROOT / "outputs" / "submission_package"
 
-for d in (OUT_TBL, OUT_FIG, CMAME_TBL, CMAME_FIG):
+for d in (OUT_TBL, OUT_FIG, PUB_TBL, PUB_FIG):
     d.mkdir(parents=True, exist_ok=True)
-if _HAS_CMAME:
+if _HAS_MANUSCRIPT:
     SUB_PKG.mkdir(parents=True, exist_ok=True)
 
 plt.rcParams.update({
@@ -82,7 +82,7 @@ def fmt_val(st: dict, dec: int = 4, pct: bool = False) -> str:
 def write_tex_both(name: str, text: str) -> None:
     assert all(ord(c) < 128 for c in text), f"Non-ASCII detected in {name}"
     (OUT_TBL / name).write_text(text, encoding="ascii")
-    (CMAME_TBL / name).write_text(text, encoding="ascii")
+    (PUB_TBL / name).write_text(text, encoding="ascii")
 
 
 def replace_table_by_label(doc: str, label: str, new_block: str) -> str:
@@ -108,7 +108,7 @@ def build_sec2_positioning_table() -> None:
 \setlength{\tabcolsep}{2.4pt}
 \caption{Methodological positioning across neural-operator UQ, residual point correctors, and classical FEM a posteriori estimators. OpRes-CP decouples conformal sharpness from contractive point correction via signed PDE residual lifting around an untouched surrogate.}
 \label{tab:opres-positioning}
-\fitcmametable{%
+\fittable{%
 \begin{tabular}{lllllll}
 \toprule
 Method family & Training-free & Modifies $\widehat U_h$ & Uses PDE op. & Op.\ requirement & Coverage / bound type & Mesh support \\
@@ -134,7 +134,7 @@ Raw $|R_h|$ PI-CP \cite{chin2026picp} & Yes & No & Uninverted $|R_h|$ & None ($O
 # ---------------------------------------------------------------------------
 def update_tab_op_approx(t1_v3: dict, t2_v4: dict) -> None:
     candidates = [
-        CMAME_TBL / "phase3_rev2_main_tables.tex",
+        PUB_TBL / "phase3_rev2_main_tables.tex",
         R3_DIR / "tables" / "phase3_rev2_main_tables.tex",
         ROOT / "results" / "phase3_revision" / "tables" / "phase3_rev2_main_tables.tex",
     ]
@@ -153,7 +153,7 @@ def update_tab_op_approx(t1_v3: dict, t2_v4: dict) -> None:
         r"\setlength{\tabcolsep}{2.0pt}",
         r"\caption{Directional defect $d_h(e_h)=\|B_h A_h e_h - e_h\|_2/\|e_h\|_2$ vs.\ global induced operator norms $\|B_h A_h - I\|_{2\to 2}$ and $\|I - B_h A_h\|_{A_h}$ computed by Power Iteration on $A_h$ across five seeds (mean $\pm$ SD). \texttt{AMG-V2} achieves both small directional defect and substantial, mesh-robust global energy contraction ($0.260$--$0.362$), whereas single-level \texttt{Jacobi5 (linear)} sits near the unit contraction boundary ($0.990$--$0.995$). For nonlinear degree-$1$ homogeneous \texttt{SPD-AMG-PCG2} (Proposition~\ref{prop:spd-pcg}), all tested fields satisfy the closed-form Chebyshev contraction bound $\delta_{\rm PCG}^{(2)} = 2\tau^2$ ($1.000$ comp.) at exact preconditioned condition number $\kappa(M_h A_h)$.}",
         r"\label{tab:opres-op-approx}",
-        r"\fitcmametable{%",
+        r"\fittable{%",
         r"\begin{tabular}{llrrrrr}",
         r"\toprule",
         r"Domain / split & Operator $B_h$ & Dir.\ $d_h(e_h)$ & $\|B_h A_h - I\|_{2\to 2}$ & $\|I - B_h A_h\|_{A_h}$ / En.\ $d_A$ & Frac.\ $<1$ / $\delta_{\rm PCG}^{(2)}$ & $\kappa(M_h A_h)$ \\",
@@ -208,7 +208,7 @@ def update_tab_op_approx(t1_v3: dict, t2_v4: dict) -> None:
     assert all(ord(c) < 128 for c in updated)
     (R3_DIR / "tables" / "phase3_rev2_main_tables.tex").write_text(updated, encoding="ascii")
     (OUT_TBL / "phase3_rev2_main_tables.tex").write_text(updated, encoding="ascii")
-    (CMAME_TBL / "phase3_rev2_main_tables.tex").write_text(updated, encoding="ascii")
+    (PUB_TBL / "phase3_rev2_main_tables.tex").write_text(updated, encoding="ascii")
     print("Updated tab:opres-op-approx with SPD-AMG-PCG2 & corrected caption")
 
 
@@ -235,7 +235,7 @@ def build_rev4_main_tables(t1: dict, t2: dict) -> None:
         r"\setlength{\tabcolsep}{1.6pt}",
         r"\caption{Five-seed 2D plane-strain linear elasticity FEM benchmark on $\Omega=(0,1)^2\setminus B_{0.20}(0.5,0.5)$ around a single frozen Vector DeepONet ($\alpha=0.10$; coarse calibration grid $\mathcal{T}_c$: $1{,}164$ nodes, fine paired grid $\mathcal{T}_f$: $4{,}144$ nodes). Entries report simultaneous coverage (\%) / matched-$90\%$ full width for both vector displacement $\mathbf u_h$ and derived von Mises stress $\sigma_{\rm vM}$. Classical mesh-dependent BR and ZZ estimators collapse under zero-shot $h\to h/2$ transfer, and \texttt{Jha Corr.+Unif-CP} drops to $8.56\%$ von Mises coverage under OOD-Lam\'e ($\nu_{\rm P}\in[0.34,0.43]$), whereas \texttt{OpRes-CP (SA-AMG-V2)} narrows ID bands $4.5$--$4.8\times$ vs.\ the 5-member ensemble and retains $93.00\%$ OOD von Mises coverage.}",
         r"\label{tab:opres-elasticity}",
-        r"\fitcmametable{%",
+        r"\fittable{%",
         r"\begin{tabular}{lrrrrrr}",
         r"\toprule",
         r" & \multicolumn{3}{c}{Vector displacement $\mathbf u_h$ (cov.\ / m90 w)} & \multicolumn{3}{c}{Derived von Mises stress $\sigma_{\rm vM}$ (cov.\ / m90 w)} \\",
@@ -279,7 +279,7 @@ def build_rev4_main_tables(t1: dict, t2: dict) -> None:
         r"\setlength{\tabcolsep}{1.8pt}",
         r"\caption{Top: Five-seed exact discrete nonlinear remainder decomposition verifying quadratic scaling ($N_h \propto \|e_h\|_2^2$, log--log slope $\approx 2$) and explaining fine-grid U-Net breakdown when errors exit the first-order neighborhood. Bottom: Five-seed comparison against Jha-style~\cite{jha2024residual} variational point correction ($\widehat U_h - B_h R_h$): point rel.\ $L^2$ (\%) / simultaneous cov.\ (\%) / matched-$90\%$ width (plus single-case P50 ms).}",
         r"\label{tab:opres-nonlinear-jha}",
-        r"\fitcmametable{%",
+        r"\fittable{%",
         r"\begin{tabular}{llrrrrr}",
         r"\toprule",
         r"\multicolumn{7}{l}{\textbf{(A) Exact discrete residual decomposition ($Z_h = B_h L_h^{\rm lin}e_h + B_h G_h + B_h N_h + B_h \tau_h$):}} \\",
@@ -372,7 +372,7 @@ def build_rev4_appendix_tables(t1: dict, t2: dict, t3: dict) -> None:
 \setlength{\tabcolsep}{1.8pt}
 \caption{Complete data-generation distributions, OOD shifts, partition sizes (per formal seed $s \in \{42,137,314,271,811\}$), and reference solvers extracted directly from the repository scripts.}
 \label{tab:opres-data-spec}
-\fitcmametable{%
+\fittable{%
 \begin{tabular}{ll>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{3.2cm}}
 \toprule
 Benchmark & Domain / Grids & Input distribution (ID) & OOD shifts & Reference solver \& counts \\
@@ -403,7 +403,7 @@ Allen--Cahn 2D & $[0,2\pi)^2$, $64^2/128^2$, $T=1$ ($20$), $T=2$ ($40$) & $\nu\s
         r"\setlength{\tabcolsep}{2.5pt}",
         f"\\caption{{Unstructured 2D elasticity \\texttt{{Vector SA-AMG-V2}} multiscale scaling across five refined perforated-plate meshes ($1{{,}}018$--$40{{,}}692$ free DOFs; min interior angle $30.9$--$32.6^\\circ$). Log--log CPU runtime slopes: \\texttt{{SA-AMG}} solve $\\beta={sl['amg_v2_solve']:.3f}$, total (setup+solve) $\\beta={sl['amg_v2_total']:.3f}$ vs.\\ exact \\texttt{{spsolve}} $\\beta={sl['spsolve']:.3f}$. Five-seed global energy contraction $\\|I - B_h \\mathbf K_h\\|_{{\\mathbf K_h}}$ is $100.0\\%$ below unity on ID (${fmt_val(ec['id']['energy_norm_mean'],3)}$ mean, ${fmt_val(ec['id']['energy_norm_max'],3)}$ max), Paired Fine (${fmt_val(ec['fine_paired']['energy_norm_mean'],3)}$), and OOD-Lam\\'e (${fmt_val(ec['ood_lame']['energy_norm_mean'],3)}$, max ${fmt_val(ec['ood_lame']['energy_norm_max'],3)}$).}}",
         r"\label{tab:opres-elasticity-amg}",
-        r"\fitcmametable{%",
+        r"\fittable{%",
         r"\begin{tabular}{lrrrrrrrr}",
         r"\toprule",
         r"Mesh & Nodes & Free DOFs & Min ang. & $C_G / C_O$ & AMG solve (ms) & AMG tot.\ (ms) & \texttt{spsolve} (ms) & $\|I - B_h \mathbf K_h\|_{\mathbf K_h}$ \\",
@@ -431,7 +431,7 @@ Allen--Cahn 2D & $[0,2\pi)^2$, $64^2/128^2$, $T=1$ ($20$), $T=2$ ($40$) & $\nu\s
         r"\setlength{\tabcolsep}{2.2pt}",
         r"\caption{Five-seed temporal discretization convergence of the causal residual lifts. Left: Burgers semi-Lagrangian substep count $K_{\rm sub}\in\{1,2,4,8,16\}$ (reporting non-folded CFL pass rate, signed recovery, ID coverage, matched-$90\%$ width, and P50 CPU trajectory ms; $K_{\rm sub}=4$ eliminates characteristic folding at minor cost). Right: Allen--Cahn Strang internal substeps $K_{\rm str}\in\{1,2,4\}$ (confirming $K_{\rm str}=1$ sufficiency) and frame spacing $\Delta t\in\{0.05,0.10,0.20\}$ confirming second-order $O(\Delta t^2)$ truncation convergence ($\|B_h\tau_h\|_2/\|u\|_2$ scales $\approx 4\times$ per doubling).}",
         r"\label{tab:opres-time-conv}",
-        r"\fitcmametable{%",
+        r"\fittable{%",
         r"\begin{tabular}{lrrrrr|llrrr}",
         r"\toprule",
         r"\multicolumn{6}{c}{Burgers $64$ substep convergence ($K_{\rm sub}$)} & \multicolumn{5}{c}{Allen--Cahn $64^2$ Strang ($K_{\rm str}$ \& $\Delta t$)} \\",
@@ -439,7 +439,7 @@ Allen--Cahn 2D & $[0,2\pi)^2$, $64^2/128^2$, $T=1$ ($20$), $T=2$ ($40$) & $\nu\s
         r"$K_{\rm sub}$ & Non-fold & $\cos(Z_h,e_h)$ & Rel.\ err & Cov./m90 w & ms & Horizon & Config & $\cos(Z_h,e_h)$ & Rel.\ err & $\|B_h\tau\|_2/\|u\|_2$ / m90 \\",
         r"\midrule",
     ]
-    # Remove vertical bar for CMAME booktabs standard
+    # Remove vertical bar for booktabs standard
     b_tc[7] = r"\begin{tabular}{lrrrrrllrrr}"
     left_rows = []
     for k in ("1", "2", "4", "8", "16"):
@@ -470,7 +470,7 @@ Allen--Cahn 2D & $[0,2\pi)^2$, $64^2/128^2$, $T=1$ ($20$), $T=2$ ($40$) & $\nu\s
         r"\setlength{\tabcolsep}{2.0pt}",
         r"\caption{Enriched Cal-only physical residual fingerprints under noisy spectral overlap (top, AUROC / point-failure AURC / accepted cov.\ at $5\%$ ID rejection) and Val-anchored exchangeable physics-adaptive mixture $\lambda(A)\in[\lambda_{\min},0.85]$ preserving Theorem~\ref{thm:fixed} ID validity (bottom, coverage \% / actual width across five seeds).}",
         r"\label{tab:opres-physics-gate}",
-        r"\fitcmametable{%",
+        r"\fittable{%",
         r"\begin{tabular}{llrrrrr}",
         r"\toprule",
         r"Protocol ($\eta_{\rm noise}$) & Cal-only gate & AUROC & FPR@95 & AURC (pt) & AURC (mc) & Acc.\ cov. \\",
@@ -531,7 +531,7 @@ Allen--Cahn 2D & $[0,2\pi)^2$, $64^2/128^2$, $T=1$ ($20$), $T=2$ ($40$) & $\nu\s
 
 
 # ---------------------------------------------------------------------------
-# 5. Regenerate CMAME fig7_fidelity_bands (fixing Panel B labels; paper/ untouched!)
+# 5. Regenerate fig7_fidelity_bands (fixing Panel B labels; paper/ untouched!)
 # ---------------------------------------------------------------------------
 def plot_fig7_fixed(t1_v2: dict) -> None:
     s = t1_v2["summary"]
@@ -616,7 +616,7 @@ def plot_fig7_fixed(t1_v2: dict) -> None:
     ax.legend(frameon=False, loc="upper right", fontsize=6.5, handlelength=1.0)
 
     fig.tight_layout(w_pad=1.6)
-    for out_dir in (OUT_FIG, CMAME_FIG):
+    for out_dir in (OUT_FIG, PUB_FIG):
         fig.savefig(out_dir / "fig7_fidelity_bands.pdf", bbox_inches="tight")
         fig.savefig(out_dir / "fig7_fidelity_bands.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
@@ -729,7 +729,7 @@ def plot_fig10_elasticity(t1: dict) -> None:
     ax.legend(frameon=False, loc="upper left", fontsize=6.4)
 
     fig.tight_layout(w_pad=1.3, h_pad=1.8)
-    for out_dir in (OUT_FIG, CMAME_FIG):
+    for out_dir in (OUT_FIG, PUB_FIG):
         fig.savefig(out_dir / "fig10_elasticity_fem.pdf", bbox_inches="tight")
         fig.savefig(out_dir / "fig10_elasticity_fem.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
@@ -737,7 +737,7 @@ def plot_fig10_elasticity(t1: dict) -> None:
 
 
 # ---------------------------------------------------------------------------
-# 7. Updated CMAME Graphical Abstract (>= 1328 px wide, scalar + vector FEM)
+# 7. Updated Graphical Abstract (>= 1328 px wide, scalar + vector FEM)
 # ---------------------------------------------------------------------------
 def plot_graphical_abstract() -> None:
     fig, ax = plt.subplots(figsize=(11.2, 4.4), dpi=350)
@@ -825,8 +825,8 @@ def plot_graphical_abstract() -> None:
 
     for ext in ("pdf", "png"):
         fig.savefig(OUT_FIG / f"graphical_abstract.{ext}", bbox_inches="tight")
-        fig.savefig(CMAME_FIG / f"graphical_abstract.{ext}", bbox_inches="tight")
-        if _HAS_CMAME:
+        fig.savefig(PUB_FIG / f"graphical_abstract.{ext}", bbox_inches="tight")
+        if _HAS_MANUSCRIPT:
             fig.savefig(SUB_PKG / f"graphical_abstract.{ext}", bbox_inches="tight")
     plt.close(fig)
     print("Saved updated graphical_abstract.{pdf,png}")
@@ -854,28 +854,28 @@ def collect_manuscript_figures(tex_path: Path) -> list[str]:
 
 
 def export_ordered_figures() -> None:
-    main_tex = ROOT / "paper_cmame" / "main.tex"
+    main_tex = ROOT / "manuscript" / "main.tex"
     if not main_tex.is_file():
-        print("[skip] paper_cmame/main.tex not present; skipping ordered manuscript figure export.")
+        print("[skip] manuscript/main.tex not present; skipping ordered manuscript figure export.")
         return
     # Remove any old Figure_*.* first to prevent stale numbered artifacts
     for old in SUB_PKG.glob("Figure_*.*"):
         old.unlink()
     figs = collect_manuscript_figures(main_tex)
     for idx, fname in enumerate(figs, 1):
-        src_pdf = CMAME_FIG / fname
+        src_pdf = PUB_FIG / fname
         if not src_pdf.is_file():
-            src_pdf = CMAME_FIG / f"{Path(fname).stem}.pdf"
+            src_pdf = PUB_FIG / f"{Path(fname).stem}.pdf"
         assert src_pdf.is_file(), f"Missing manuscript figure PDF: {src_pdf}"
         shutil.copy2(src_pdf, SUB_PKG / f"Figure_{idx}.pdf")
 
-        src_png = CMAME_FIG / f"{src_pdf.stem}.png"
+        src_png = PUB_FIG / f"{src_pdf.stem}.png"
         if not src_png.is_file():
             alt_png = ROOT / "results" / "phase3_figures" / f"{src_pdf.stem}.png"
             if alt_png.is_file():
                 shutil.copy2(alt_png, src_png)
             else:
-                tmp_prefix = CMAME_FIG / f"_tmp_{src_pdf.stem}"
+                tmp_prefix = PUB_FIG / f"_tmp_{src_pdf.stem}"
                 subprocess.run(
                     ["pdftoppm", "-png", "-r", "300", "-singlefile", str(src_pdf), str(tmp_prefix)],
                     check=True,

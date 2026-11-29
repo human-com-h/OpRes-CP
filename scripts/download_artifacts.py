@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Tier 3 helper: Download and SHA-256 verify frozen weights & replay assets.
 
-Supports GitHub Releases (default: human-com-h/OpRes-CP v1.0.0) or Zenodo record
-file URLs, verifies SHA-256 checksums against SHA256SUMS.txt, and safely extracts
-archives into the repository root for full Appendix B.3 frozen replay.
+Supports GitHub Releases (human-com-h/OpRes-CP: v1.0.0 for phase2d and
+lshape_elasticity, v1.1.0 for cantilever) or Zenodo record file URLs, verifies
+SHA-256 checksums against SHA256SUMS.txt, and safely extracts archives into
+the repository root for full replay.
 """
 from __future__ import annotations
 
@@ -16,10 +17,16 @@ from pathlib import Path
 
 
 DEFAULT_REPO = "human-com-h/OpRes-CP"
-DEFAULT_RELEASE = "v1.0.0"
+DEFAULT_RELEASE = "v1.1.0"
 ARCHIVES = {
     "phase2d": "opres_cp_phase2d_frozen_weights.tar.gz",
     "lshape_elasticity": "opres_cp_lshape_elasticity_weights.tar.gz",
+    "cantilever": "opres_cp_cantilever_weights.tar.gz",
+}
+ARCHIVE_RELEASES = {
+    "phase2d": "v1.0.0",
+    "lshape_elasticity": "v1.0.0",
+    "cantilever": "v1.1.0",
 }
 
 
@@ -90,9 +97,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Download & verify OpRes-CP frozen weights.")
     parser.add_argument("--source", choices=("github", "zenodo"), default="github")
     parser.add_argument("--repo", default=DEFAULT_REPO, help="GitHub owner/repo")
-    parser.add_argument("--release", default=DEFAULT_RELEASE, help="GitHub release tag")
+    parser.add_argument("--release", default="", help="Override GitHub release tag (default: v1.0.0 for legacy bundles, v1.1.0 for cantilever)")
     parser.add_argument("--zenodo-base-url", default="", help="Zenodo record files base URL (e.g. https://zenodo.org/records/<ID>/files)")
-    parser.add_argument("--archives", nargs="+", choices=("all", "phase2d", "lshape_elasticity"), default=["all"])
+    parser.add_argument("--archives", nargs="+", choices=("all", "phase2d", "lshape_elasticity", "cantilever"), default=["all"])
     parser.add_argument("--sha256-file", type=Path, default=repo_root / "SHA256SUMS.txt")
     parser.add_argument("--dest", type=Path, default=repo_root)
     parser.add_argument("--cache-dir", type=Path, default=repo_root / ".artifact_cache")
@@ -108,7 +115,8 @@ def main() -> None:
         local_tar = args.cache_dir / fname
         if not args.verify_only and not local_tar.is_file():
             if args.source == "github":
-                url = f"https://github.com/{args.repo}/releases/download/{args.release}/{fname}"
+                rel_tag = args.release or ARCHIVE_RELEASES[key]
+                url = f"https://github.com/{args.repo}/releases/download/{rel_tag}/{fname}"
             else:
                 if not args.zenodo_base_url:
                     raise SystemExit("--zenodo-base-url is required when --source zenodo")

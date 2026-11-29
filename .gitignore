@@ -9,9 +9,14 @@ __pycache__/
 *.pth
 *.npz
 !results/phase3_revision_v4/elasticity_example_s42.npz
+!results/phase3_revision_v5/elasticity_example_s42_v5.npz
+!results/phase3_revision_v5/mechanism_strip_s42.npz
+!results/phase3_revision_v6/cantilever_example_s42.npz
 
 results/phase2_kaggle_private/downloads/
 results/*/cache/
+results/*/pdf_preview/
+results/*/page_previews/
 results/phase3_p2/lshape_darcy/seed_*/
 .artifact_cache/
 

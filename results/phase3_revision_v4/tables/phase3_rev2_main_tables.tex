@@ -6,7 +6,7 @@
 \setlength{\tabcolsep}{1.8pt}
 \caption{Five-seed scale--error spatial fidelity on ID benchmarks (mean $\pm$ SD across formal seeds $42$, $137$, $314$, $271$, and $811$, evaluated against the shared single-FNO error $|e_h|=|\widehat U_h - U_h|$). $\rho$ and $r$ are within-field Spearman and Pearson correlations; PeakRec@10\% is top-decile overlap recall; PeakCap@5\% (\%) is the fraction of cases whose global error peak $x^*$ lies in the top-5\% predicted-scale region; $\tilde\sigma(x^*)=\sigma(x^*)/\overline\sigma$ is normalized peak concentration (Theorem~\ref{thm:fixed}); $\rho_{\rm cross}$ is cross-sample Spearman correlation between $\overline\sigma_i$ and $\|e_i\|_\infty$. Full OOD splits appear in Appendix Table~\ref{tab:opres-fidelity-ood}.}
 \label{tab:opres-fidelity}
-\fitcmametable{%
+\fittable{%
 \begin{tabular}{llrrrrrr}
 \toprule
 Benchmark & Frozen scale & $\rho(\sigma,|e|)$ & $r(\sigma,|e|)$ & PeakRec@10\% & PeakCap@5\% & $\tilde\sigma(x^*)$ & $\rho_{\rm cross}$ \\
@@ -45,7 +45,7 @@ L-shape $64^2$ ID & Raw $|R_h|$ (PI-CP) & $-0.013 \pm 0.007$ & $0.023 \pm 0.010$
 \setlength{\tabcolsep}{2.2pt}
 \caption{Signed solution-space error recovery of $Z_h=B_h R_h$ against $e_h=\widehat U_h - U_h$ across all ten benchmark splits (five-seed mean $\pm$ SD), together with Theorem~\ref{thm:fixed}'s effective peak-concentration ratio $\overline\rho_i$ for OpRes-CP vs.\ the 5-member ensemble ($\sigma_{\rm ens}$), their paired concentration gain (OpRes/Ens.), and $\tilde\sigma(x^*)$. Positive homogeneity absorbs global mis-scaling when $\|Z_h-e_h\|_2/\|e_h\|_2 > 1$, while OpRes-CP concentrates $1.84$--$14.95\times$ more normalized mass at the true peak error location (computed from exact per-seed ratios).}
 \label{tab:opres-signed-recovery}
-\fitcmametable{%
+\fittable{%
 \begin{tabular}{lrrrrrrr}
 \toprule
 Benchmark / split & $\cos(Z_h, e_h)$ & $\frac{\|Z_h-e_h\|_2}{\|e_h\|_2}$ & $\min_\alpha\frac{\|\alpha Z_h-e_h\|_2}{\|e_h\|_2}$ & OpRes $\overline\rho_i$ & Ens.\ $\overline\rho_i$ & Gain & $\tilde\sigma(x^*)$ \\
@@ -74,7 +74,7 @@ L-shape $64^2$ OOD-A (AMG-PCG2) & $0.954 \pm 0.001$ & $0.313 \pm 0.006$ & $0.279
 \setlength{\tabcolsep}{2.0pt}
 \caption{Directional defect $d_h(e_h)=\|B_h A_h e_h - e_h\|_2/\|e_h\|_2$ vs.\ global induced operator norms $\|B_h A_h - I\|_{2\to 2}$ and $\|I - B_h A_h\|_{A_h}$ computed by Power Iteration on $A_h$ across five seeds (mean $\pm$ SD). \texttt{AMG-V2} achieves both small directional defect and substantial, mesh-robust global energy contraction ($0.260$--$0.362$), whereas single-level \texttt{Jacobi5 (linear)} sits near the unit contraction boundary ($0.990$--$0.995$). For nonlinear degree-$1$ homogeneous \texttt{SPD-AMG-PCG2} (Proposition~\ref{prop:spd-pcg}), all tested fields satisfy the closed-form Chebyshev contraction bound $\delta_{\rm PCG}^{(2)} = 2\tau^2$ ($1.000$ comp.) at exact preconditioned condition number $\kappa(M_h A_h)$.}
 \label{tab:opres-op-approx}
-\fitcmametable{%
+\fittable{%
 \begin{tabular}{llrrrrr}
 \toprule
 Domain / split & Operator $B_h$ & Dir.\ $d_h(e_h)$ & $\|B_h A_h - I\|_{2\to 2}$ & $\|I - B_h A_h\|_{A_h}$ / En.\ $d_A$ & Frac.\ $<1$ / $\delta_{\rm PCG}^{(2)}$ & $\kappa(M_h A_h)$ \\
@@ -122,7 +122,7 @@ L-shape $64^2$ OOD-A & AMG-V2 (linear) & $0.139 \pm 0.018$ & $0.491 \pm 0.031$ &
 \setlength{\tabcolsep}{2.8pt}
 \caption{Spectral-band decomposition of forecast error on Darcy $64^2$ (DST-II radial modes) and L-shape $64^2$ (Dirichlet Laplacian eigenmodes) across five seeds. Raw $|R_h|$ correlates primarily with the negligible high-frequency tail while missing the dominant low-frequency error band; OpRes-CP recovers the dominant low- and mid-frequency error structure.}
 \label{tab:opres-freq-bands}
-\fitcmametable{%
+\fittable{%
 \begin{tabular}{llrrrrr}
 \toprule
 Domain & Spectral band & Error energy (\%) & $\cos(Z_h^{(b)}, e_h^{(b)})$ & $\rho(|R_h|,|e^{(b)}|)$ & $\rho(\sigma_h,|e^{(b)}|)$ & $\rho(\sigma_{\rm ens},|e^{(b)}|)$ \\
