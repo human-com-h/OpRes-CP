@@ -217,6 +217,9 @@ def check_extended_v5_v9_audit() -> str:
         "results/phase3_revision_v9/task1_label_free_cert.json",
         "results/phase3_revision_v9/task2_wcp_diagnostics.json",
         "results/phase3_revision_v9/task3_cantilever_overlap_gate.json",
+        "results/phase3_revision_v10/cmame_final_checks.json",
+        "results/phase3_revision_v11/cmame_closure.json",
+        "results/phase3_revision_v12/cmame_final_polish.json",
     ]
     for rel in ext_files:
         p = ROOT / rel
@@ -265,7 +268,21 @@ def check_extended_v5_v9_audit() -> str:
             assert 0.0 <= auroc <= 1.0, f"Invalid AUROC in {reg}/{gname}: {auroc}"
         assert d["gates"]["phys_rms_z"]["auroc"]["mean"] > 0.80
 
-    return f"12 extended JSONs OK; Cert 375/375 (tau_rel={cert['max_exact_tau_rel']:.2e}); V2-V4/WCP/Gate consistent"
+    # 5) Revision v12 KW Lanczos (M1–M5), 50/50 overlap & eps_abs=1e-10 exactness audit
+    v12 = json.loads((ROOT / "results/phase3_revision_v12/cmame_final_polish.json").read_text(encoding="utf-8"))
+    a1_v12 = v12["task_a1_kw_lanczos"]
+    assert a1_v12["plate_meshes"]["M5"]["by_k"]["8"]["delta_spec_kw"]["mean"] < 0.25
+    assert a1_v12["plate_meshes"]["M5"]["max_orth_err_all"] <= 1e-13
+    for ov_m in a1_v12["overlapping_algo1_vs_algo2"].values():
+        for ov_k in ov_m.values():
+            assert abs(ov_k["compliant"]["min"] - 1.0) < 1e-12
+    a3_v12 = v12["task_a3_eps_and_weights"]
+    assert a3_v12["corollary1_100pct_compliant_both"] is True
+    assert a3_v12["corollary1_max_rho_cert_diff"] <= 1e-11
+    assert a3_v12["prop3_max_theta_eps_global"] <= 2.5e-11
+    assert a3_v12["rev11_table_d12_weight_audit"]["rev11_summary_compliance_100pct"] is True
+
+    return f"15 extended JSONs OK; Cert 375/375 (tau_rel={cert['max_exact_tau_rel']:.2e}); V2-V4/WCP/Gate/v12-KW consistent"
 
 
 def main() -> None:

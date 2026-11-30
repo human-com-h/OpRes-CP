@@ -1,23 +1,27 @@
 % Auto-generated Revision v4 positioning table (pure ASCII).
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \scriptsize
-\setlength{\tabcolsep}{2.4pt}
-\caption{Methodological positioning across neural-operator UQ, residual point correctors, and classical FEM a posteriori estimators. OpRes-CP decouples conformal sharpness from contractive point correction via signed PDE residual lifting around an untouched surrogate.}
+\setlength{\tabcolsep}{2.1pt}
+\caption{Methodological positioning across neural-operator UQ, functional conformal wrappers, residual point correctors, and classical FEM a posteriori estimators, explicitly separating the guaranteed \textbf{Coverage Event}. OpRes-CP decouples simultaneous band sharpness from contractive point correction via signed PDE residual lifting around an untouched surrogate.}
 \label{tab:opres-positioning}
-\fittable{%
+\fitcmametable{%
 \begin{tabular}{lllllll}
 \toprule
-Method family & Training-free & Modifies $\widehat U_h$ & Uses PDE op. & Op.\ requirement & Coverage / bound type & Mesh support \\
+Method family & Training-free & Modifies $\widehat U_h$ & Uses PDE op. & Op.\ requirement & Coverage event / bound type & Mesh support \\
 \midrule
-RBNO + FOSLS (Qiu et al.~\cite{qiu2026variationally}) & No (coupled train) & Built-in RB & Variational loss & Variational coercivity & Deterministic energy & Conforming FEM \\
-Point Corrector (Jha~\cite{jha2024residual}; Cao~\cite{cao2023residual}) & Yes (corrector) & Yes ($\widehat U_h - B_h R_h$) & Linearized $B_h R_h$ & Strict contraction ($\delta_{\rm inv}<1$) & Point accuracy only & Arbitrary FEM / grid \\
-Encoder--Reg.\ / GP (Yvonnet~\cite{yvonnet2026clear}; Kumar~\cite{kumar2024nogap}) & No / Modifies fit & GP / surrogate & No (feature-based) & Well-specified prior & Heuristic / Bayesian & Mesh / parametric \\
+RBNO + FOSLS (Qiu et al.~\cite{qiu2026variationally}) & No (coupled train) & Built-in RB & Variational loss & Variational coercivity & Deterministic energy bound & Conforming FEM \\
+Point Corrector (Jha~\cite{jha2024residual}; Cao~\cite{cao2023residual}) & Yes (corrector) & Yes ($\widehat U_h - B_h R_h$) & Linearized $B_h R_h$ & Contraction ($\delta_{\rm inv}<1$) & Point accuracy only (no CP band) & Arbitrary FEM / grid \\
+Encoder--Reg.\ / GP (Yvonnet~\cite{yvonnet2026clear}; Kumar~\cite{kumar2024nogap}) & No / Modifies fit & GP / surrogate & No (feature-based) & Well-specified prior & Heuristic / Bayesian credible & Mesh / parametric \\
+Conformalized-DeepONet (Moya et al.~\cite{moya2025conformalized}) & No (B/Prob/Q-net) & Prob./quantile net & No (data-driven) & Retrained UQ head & Pointwise marginal CP / CQR & DeepONet trunk coords \\
 FEM BR/Verf\"urth \& ZZ \cite{ainsworth2000aposteriori,zienkiewicz1992superconvergent} & Yes & No & Edge jumps / recovery & Asymptotic saturation & Element energy / heuristic & Unstructured FEM \\
-5-Member Ensemble + CP \cite{choi2026simultaneous} & No ($5\times$ train) & Optional mean & No & Uncorrelated members & Exact fin.-sample sim.\ (ID) & Any shared grid \\
-Raw $|R_h|$ PI-CP \cite{chin2026picp} & Yes & No & Uninverted $|R_h|$ & None ($O(h^{-m})$ blowup) & Exact fin.-sample sim.\ (ID) & Structured / FEM \\
-\textbf{OpRes-CP (ours)} & \textbf{Yes} & \textbf{No (orthogonal)} & \textbf{Signed $B_h R_h$ + env.} & \textbf{Order-preservation ($\delta_{\rm inv}$ can $>1$)} & \textbf{Exact sim.\ (ID) + WCP/gate} & \textbf{Structured + Unstr.\ FEM} \\
+5-Member Ensemble + CP \cite{choi2026simultaneous} & No ($5\times$ train) & Optional mean & No & Diverse / low-shared-bias members (for sharpness) & Fixed-grid sim.\ $L^\infty$ (ID) & Any shared grid \\
+Function-Space CP (Millard et al.~\cite{millard2025function}) & Yes & No & No & Bounded discr./misspec. term & Continuous $L^\infty$ / scalar radius lift & Multi-res.\ paired grids \\
+Domain-Frac.\ CP (Stent \& Boull\'e~\cite{stent2026conformal}) & Yes & No & No & Discretization error bound & Expected domain-fraction $(1-\gamma)$ & Multi-res.\ PDE grids \\
+Residual-space CP (Gopakumar et al.~\cite{gopakumar2025calibrated}) & Yes & No & Raw PDE residual $R_h$ & Bounded residual-to-sol.\ map & Label-free residual-space set & Structured grids \\
+Residual-norm.\ PI-CP ($1{+}\lambda|R_h|$) \cite{chin2026picp} & Yes & No & Uninverted $1{+}\lambda|R_h|$ norm. & None ($O(h^{-m})$ blowup) & Fixed-grid sim.\ $L^\infty$ (ID) & Structured / FEM \\
+\textbf{OpRes-CP (ours)} & \textbf{Yes} & \textbf{No (orthogonal)} & \textbf{Signed $B_h R_h$ + env.} & \textbf{Order-preservation ($\delta_{\rm inv}$ can $>1$)} & \textbf{Fixed-grid $L^\infty$ (ID) + cond.\ WCP / emp.\ transfer} & \textbf{Structured + Unstr.\ FEM} \\
 \bottomrule
 \end{tabular}%
 }
-\end{table}
+\end{table*}

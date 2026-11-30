@@ -126,6 +126,8 @@ python -X utf8 scripts/rev9_task2_wcp_diagnostics.py
 python -X utf8 scripts/rev9_task3_cantilever_overlap_gate.py
 python -X utf8 scripts/rev10_cmame_final_checks.py
 python -X utf8 scripts/rev11_cmame_closure.py
+python -X utf8 scripts/rev12_cmame_final_polish.py
+python -X utf8 scripts/rev12_rebuild_figures.py
 ```
 
 #### 3C. From-Scratch Training & Full Benchmark Execution
@@ -148,11 +150,13 @@ OpRes-CP/
 ├── assets/graphical_abstract.png       # Graphical Abstract
 ├── configs/*.json                      # 8 locked experimental & ablation specifications
 ├── results/                            # Committed five-seed summary JSON/CSV & frozen manifests
-├── scripts/                            # 74 scripts (72 core experiment/audit/plotting + 2 Tier 2/3 helpers)
+├── scripts/                            # 76 scripts (74 core experiment/audit/plotting + 2 Tier 2/3 helpers)
 │   ├── download_artifacts.py           # Tier 3 GitHub/Zenodo artifact downloader & SHA-256 verifier
 │   ├── reproduce_summary_artifacts.py  # Tier 2 zero-weight table & figure builder (27 .tex, 12 figs)
 │   ├── rev10_cmame_final_checks.py     # Zero-retraining margin, fine BR/ZZ, homogeneity & D.7/latency checks
-│   └── rev11_cmame_closure.py          # Final two-regime cross-grid, Algo 1/2 cert scaling, B_trim & cost ledger
+│   ├── rev11_cmame_closure.py          # Two-regime cross-grid, Algo 1 streaming scaling, B_trim & cost ledger
+│   ├── rev12_cmame_final_polish.py     # KW multi-start DGKS Lanczos (M1–M5), V2/V4/V_{k_min} bridge, eps_abs audit
+│   └── rev12_rebuild_figures.py        # Publication CMAME Figures 1–3 (dual-swimlane, seed-42 Darcy slices, Pareto)
 ├── tests/quick_verify.py               # Tier 1 <30s CPU self-check (6 suites)
 ├── SHA256SUMS.txt                      # SHA-256 digest manifest (configs, summaries, release tars)
 ├── CITATION.cff                        # Citation metadata (CFF 1.2.0)
@@ -172,12 +176,10 @@ Frozen checkpoint bundles verified by `scripts/download_artifacts.py` and `SHA25
 
 | Manuscript Artifact | Script(s) | Output Location (in this repo / Tier 3 replay) |
 |---|---|---|
-| **Figure 1** (`fig0_mechanism_pipeline`, Mechanism Pipeline) | `scripts/rev5_tables_figures.py` | `outputs/figures/fig0_mechanism_pipeline.pdf` (Tier 2) |
-| **Figures 2–6** (`fig1_physics_scale`–`fig5_frozen_ablations`) | `scripts/phase3_figures.py` | `paper/figures/fig1_*.pdf`–`fig5_*.pdf` (Tier 3 replay) |
-| **Figure 7** (`fig6_lshape_amg`) | `scripts/phase3_p2_lshape_amg.py` | `results/phase3_p2/figures/fig6_lshape_amg.pdf` (Tier 3 replay) |
-| **Figures 8–9** (`fig7_fidelity_bands`, `fig8_stress_and_amg`) | `scripts/rev2_tables_figures.py` + `scripts/rev4_tables_figures.py` | `outputs/figures/fig7_*.pdf`, `fig8_*.pdf` (Tier 2) |
-| **Figure 10** (`fig9_rev3_diagnostics`) | `scripts/rev3_tables_figures.py` | `outputs/figures/fig9_rev3_diagnostics.pdf` (Tier 2) |
-| **Figure 11** (`fig10_elasticity_fem`) | `scripts/rev6_tables_figures.py` / `scripts/rev7_tables_figures.py` | `outputs/figures/fig10_elasticity_fem.pdf` (Tier 2) |
+| **CMAME Main Figures 1–3** (`fig1_framework_pipeline`, `fig2_mechanism_slices`, `fig3_physics_scale`) | `scripts/rev12_rebuild_figures.py` | `outputs/figures/fig{1_framework_pipeline,2_mechanism_slices,3_physics_scale}.{pdf,png}` |
+| **Figure 1 (legacy ref) & Figures 7–11** (`fig0`, `fig7`–`fig10`, `graphical_abstract`) | `scripts/rev2_tables_figures.py`–`rev7_tables_figures.py` | `outputs/figures/` (Tier 2) |
+| **Legacy Figures 2–6** (`fig2_darcy_bands`–`fig5_frozen_ablations`) | `scripts/phase3_figures.py` | `paper/figures/fig2_*.pdf`–`fig5_*.pdf` (Tier 3 replay) |
+| **Figure 7 (L-shape)** (`fig6_lshape_amg`) | `scripts/phase3_p2_lshape_amg.py` | `results/phase3_p2/figures/fig6_lshape_amg.pdf` (Tier 3 replay) |
 | **Positioning & Spec Tables** (`rev4_sec2_positioning`, `rev5_sa_amg_spec`) | `scripts/rev4_tables_figures.py`, `scripts/rev5_tables_figures.py` | `outputs/tables/rev4_sec2_positioning.tex`, `rev5_sa_amg_spec.tex` |
 | **Main Benchmark & Cross-Arch Tables** | `scripts/phase3_tables.py`, `rev3_tables_figures.py` | `outputs/tables/phase3_main_tables.tex`, `phase3_promoted_tables.tex` |
 | **Fidelity, Signed Recovery & Op-Approx Tables** | `scripts/rev2_tables_figures.py`, `rev3_tables_figures.py`, `rev4_tables_figures.py` | `outputs/tables/phase3_rev2_main_tables.tex`, `phase3_rev2_appendix_tables.tex` |
@@ -185,7 +187,8 @@ Frozen checkpoint bundles verified by `scripts/download_artifacts.py` and `SHA25
 | **Proposition 3, Operator Norms & Certificate Tables** | `scripts/rev5_tables_figures.py`–`rev9_tables.py` | `outputs/tables/rev5_prop3_table.tex`–`rev9_prop3_table.tex` |
 | **WCP Diagnostics, Unified Shift Regimes & Gates** | `scripts/rev7_tables_figures.py`, `scripts/rev9_tables.py` | `outputs/tables/rev7_gates_table.tex`, `rev9_wcp_unified.tex` |
 | **Cross-Grid Margins, Fine BR/ZZ, Floor & D.7 Audit** | `scripts/rev10_cmame_final_checks.py` | `results/phase3_revision_v10/cmame_final_checks.json`, `outputs/tables/rev10_final_audit_tables.tex` |
-| **Two-Regime Kernel, Algo 1/2 Scaling, $B_{\rm trim}$ & Lifecycle Ledger** | `scripts/rev11_cmame_closure.py` | `results/phase3_revision_v11/cmame_closure.json`, `outputs/tables/rev11_closure_tables.tex` |
+| **Two-Regime Kernel, Algo 1 Scaling, $B_{\rm trim}$ & Cost Ledger** | `scripts/rev11_cmame_closure.py` | `results/phase3_revision_v11/cmame_closure.json`, `outputs/tables/rev11_closure_tables.tex` |
+| **KW Lanczos M1–M5, 50/50 Overlap, V2/V4/$V_{k_{\min}}$ Bridge & $\epsilon_{\rm abs}$ Audit** | `scripts/rev12_cmame_final_polish.py` | `results/phase3_revision_v12/cmame_final_polish.json`, `outputs/tables/rev12_final_polish_tables.tex` |
 
 ---
 
