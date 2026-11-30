@@ -1,0 +1,148 @@
+% Auto-generated Revision v11 CMAME Final Closure Tables (pure ASCII, table*).
+
+% Table S47: Cross-grid kernel transfer config + Fixed-Phys vs Fixed-Cell vs Fine-Recal + gamma_l
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.15pt}
+\caption{Full cross-grid kernel-transfer audit across five locked seeds (\texttt{Fixed-Phys} locked on \texttt{Val} vs.\ \texttt{Fixed-Cell} vs.\ $250/250$ split fine-grid recalibration, zero test tuning). \textbf{(A)} Exact parameters for all seven \maintab{tab:opres-grid} tracks: every track locks its \texttt{Val} default $\ell_{\rm phys}$ without target tuning, whereas Regime~A (\texttt{Darcy 64$^2$}, \texttt{Burgers 64}, \texttt{Allen--Cahn 64$^2$}) already resolves coarse physics ($5.12$ cells/corr.\ or $k_{\rm Nyq}/k_{\max}\ge 4.0$) and Regime~B (\texttt{Darcy 32$^2$}) underresolves permeability features ($2.56$ cells/corr.). \textbf{(B)} Side-by-side fine-target coverage (\%), net drift (pp), actual/m90 widths, fine-grid peak retention $\gamma_\ell(e_{h'};0.5)$, and \mainthm{thm:fixed}'s peak concentration $\overline\rho_i$. Shrinking Regime~A to \texttt{Fixed-Cell} preserves $\gamma_\ell$ at peaks yet under-smooths zero-crossing troughs in $Z_{h'}$ (dropping Burgers $\overline\rho_i$ and coverage on both Burgers/$256$ and AC/$128^2$ while inflating both m90 widths), whereas on Regime~B (\texttt{Darcy $32^2\!\to\!128^2$}) \texttt{Fixed-Phys} over-smooths subgrid peaks ($\gamma_\ell\!: 0.353$ vs.\ \texttt{Fixed-Cell} $0.625$).}
+\label{tab:opres-rev11-cross-grid}
+\fitcmametable{%
+\begin{tabular}{llrrrrll}
+\toprule
+\multicolumn{8}{l}{\textbf{(A) Exact configuration parameters for all seven paired cross-grid tracks (\maintab{tab:opres-grid}, zero test-label tuning):}} \\
+Track & Domain & $\ell_{\rm phys}$ (Val) & $\ell_{\rm pix,train}$ & $\ell_{\rm pix,eval}$ (FP) & Coarse res.\ ratio & \maintab{tab:opres-grid} policy & Regime \\
+\midrule
+Darcy 64$^2$ $\to$ 128$^2$ & $[0,1]^2$ & 0.04 & 2.560 & 5.120 & $\ell_{\rm corr}/h\!=\!5.12$ & Locked FP & Regime A (Resolved) \\
+Darcy 32$^2$ $\to$ 64$^2$ & $[0,1]^2$ & 0.04 & 1.280 & 2.560 & $\ell_{\rm corr}/h\!=\!2.56$ & Locked FP & Regime B (Underresolved) \\
+Darcy 32$^2$ $\to$ 128$^2$ & $[0,1]^2$ & 0.04 & 1.280 & 5.120 & $\ell_{\rm corr}/h\!=\!2.56$ & Locked FP & Regime B (Underresolved) \\
+Burgers 64 $\to$ 128 & $[0,2\pi)$ & 0.08 & 0.815 & 1.630 & $k_{\rm Nyq}/k_{\max}\!=\!4.0$ & Locked FP & Regime A (Resolved) \\
+Burgers 64 $\to$ 256 & $[0,2\pi)$ & 0.08 & 0.815 & 3.259 & $k_{\rm Nyq}/k_{\max}\!=\!4.0$ & Locked FP & Regime A (Resolved) \\
+Allen--Cahn T=1 (64$^2$ $\to$ 128$^2$) & $[0,2\pi)^2$ & 0.08 & 0.815 & 1.630 & $k_{\rm Nyq}/k_{\max}\!=\!8.0$ & Locked FP & Regime A (Resolved) \\
+Allen--Cahn T=2 (64$^2$ $\to$ 128$^2$) & $[0,2\pi)^2$ & 0.08 & 0.815 & 1.630 & $k_{\rm Nyq}/k_{\max}\!=\!8.0$ & Locked FP & Horizon + Resolved \\
+\midrule
+\multicolumn{8}{l}{\textbf{(B) Five-seed strategy comparison (\texttt{Fixed-Phys} vs.\ \texttt{Fixed-Cell} vs.\ $250/250$ split fine recalibration) and fine-grid mechanism:}} \\
+Transfer & Strategy & Cov.\ (\%) & Drift (pp) & Act.\ / m90 w & Fine $\gamma_\ell(0.5)$ & Fine $\overline\rho_i$ & Recal.\ cov.\ / act.\ w \\
+\midrule
+Darcy $32^2\!\to\!64^2$ & \texttt{Fixed-Phys} & 90.76 & +0.76 & 0.0243 / 0.0240 & 0.415 & 2.01 & 90.24\% / 0.0242 \\
+ & \texttt{Fixed-Cell} & 92.56 & +2.56 & 0.0236 / 0.0225 & 0.541 & 2.28 & 90.64\% / 0.0227 \\
+Darcy $32^2\!\to\!128^2$ & \texttt{Fixed-Phys} & 69.08 & -20.92 & 0.0256 / 0.0284 & 0.353 & 2.00 & 90.20\% / 0.0285 \\
+ & \texttt{Fixed-Cell} & 90.40 & +0.40 & 0.0243 / 0.0241 & 0.625 & 2.67 & 90.00\% / 0.0242 \\
+Darcy $64^2\!\to\!128^2$ & \texttt{Fixed-Phys} & 88.80 & -1.44 & 0.0190 / 0.0192 & 0.432 & 1.85 & 90.36\% / 0.0193 \\
+ & \texttt{Fixed-Cell} & 89.28 & -0.96 & 0.0183 / 0.0186 & 0.547 & 2.00 & 90.44\% / 0.0189 \\
+Burgers $64\!\to\!128$ & \texttt{Fixed-Phys} & 93.20 & +3.24 & 0.1425 / 0.1334 & 0.606 & 3.78 & 90.44\% / 0.1342 \\
+ & \texttt{Fixed-Cell} & 82.88 & -7.08 & 0.1385 / 0.1572 & 0.763 & 3.44 & 90.36\% / 0.1584 \\
+Burgers $64\!\to\!256$ & \texttt{Fixed-Phys} & 93.52 & +3.56 & 0.1484 / 0.1363 & 0.586 & 3.90 & 90.04\% / 0.1373 \\
+ & \texttt{Fixed-Cell} & 62.80 & -27.16 & 0.1414 / 0.1986 & 0.857 & 2.93 & 89.84\% / 0.1984 \\
+AC $T\!=\!1$ $64^2\!\to\!128^2$ & \texttt{Fixed-Phys} & 88.44 & -0.36 & 0.0103 / 0.0104 & 0.794 & 5.79 & 90.04\% / 0.0105 \\
+ & \texttt{Fixed-Cell} & 87.00 & -1.80 & 0.0101 / 0.0109 & 0.923 & 6.44 & 89.88\% / 0.0110 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+% Table S48: Corollary 1 Offline Certification Scalability (Algo 1 & Algo 2 on M1-M5) + Material Reuse
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\caption{Offline certification scalability of \maincor{cor:label-free-cert} on perforated-plate \texttt{3-RBM SA-AMG} meshes M1--M5 ($1{,}018$--$40{,}692$ free DOFs, five-seed means) and material reuse laws on $\mathcal{T}_c$. \textbf{(A)} Algorithm~1 (exact $O(bM)$-memory streaming row-sum using $T^T=K_h B_h$ symmetry on \texttt{V4}, matching dense full-matrix assembly on $\mathcal{T}_c$ to $<10^{-12}$) cuts memory from $533.5\text{ MB}$ to $65.0\text{ MB}$ at $\mathcal{T}_f$. \textbf{(B)} Algorithm~2 (matrix-free symmetric Lanczos on $E_k^T E_k$, Ritz residual $\le 10^{-6}$, upper bound $\delta_{\rm spec}^{(k)}:=\sqrt{M}\|E_k\|_{2\to 2}$) scales cleanly to M5 ($40{,}692$ DOFs) in $1.96\text{ s}$ and $22.7\text{ MB}$ vs.\ $13.2\text{ GB}$ dense. \textbf{(C)} Exact uniform-scaling invariance $\delta_\infty(\alpha^{-1}B_h,\alpha K_h)\equiv\delta_\infty(B_h,K_h)$ across $\alpha\in\{0.5,2,5\}$ and local modulus perturbations $\Delta K_h$: naive $\|B_h\|_\infty\|\Delta K_h\|_\infty$ triangle splitting is $100.0\%$ valid yet inflates by $\kappa_\infty(\mathbf{K}_h)\sim 10^5$ ($0\%$ cert.\ $<1$), whereas re-certifying the frozen hierarchy confirms $\delta_\infty'=0.0361$--$0.3098<1$ up to $\epsilon=0.10$.}
+\label{tab:opres-rev11-cert-scaling}
+\fitcmametable{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+\multicolumn{9}{l}{\textbf{(A) Algorithm~1: Exact streaming row-sum certification on \texttt{3-RBM V4} ($O(bM)$ memory, block $b=128$, dense $\mathcal{T}_c$ max diff.\ $= 9.66e-13$):}} \\
+Mesh & Free DOFs & AMG setup (ms) & Stream cert (ms) & Peak RAM (MB) & Dense RAM (MB) & Exact $\delta_\infty$ & Online $\widehat\rho_{\rm cert}$ (ms) & Cert.\ speedup vs.\ dense \\
+\midrule
+M1 & 1,018 & 11.03 & 145.0 & 8.14 & 8.3 & 0.0178 & 0.0128 & 1.0$\times$ RAM \\
+$\mathcal{T}_c$ & 2,266 & 28.41 & 1254.7 & 18.13 & 41.1 & 0.0315 & 0.0159 & 2.3$\times$ RAM \\
+M2 & 2,254 & 24.09 & 1091.9 & 18.00 & 40.6 & 0.0365 & 0.0156 & 2.3$\times$ RAM \\
+M3 & 6,254 & 75.54 & 9145.3 & 49.82 & 312.9 & 0.0900 & 0.0227 & 6.3$\times$ RAM \\
+$\mathcal{T}_f$ & 8,166 & 146.00 & 22335.1 & 65.01 & 533.5 & 0.0898 & 0.0265 & 8.2$\times$ RAM \\
+\midrule
+\multicolumn{9}{l}{\textbf{(B) Algorithm~2: Scalable matrix-free Lanczos $\delta_{\rm spec}^{(k)}:=\sqrt{M}\|E_k\|_{2\to 2}$ across M1--M5 (up to $40{,}692$ free DOFs, Ritz res.\ $\le 10^{-6}$):}} \\
+Mesh & Free DOFs & Min $k$ ($\delta_{\rm spec}^{(k)}\!<\!1$) & $\delta_{\rm spec}^{(k_{\min})}$ & Cert time (ms) & Min $k$ ($<\!0.25$) & $\delta_{\rm spec}^{(k_{0.25})}$ & Peak RAM (MB) & Online lift ($k_{\min}$) / $\widehat\rho_{\rm cert}$ (ms) \\
+\midrule
+M1 & 1,018 & 4 & 0.4923 & 22.1 & 5 & 0.0970 & 0.57 & 2.35 / 0.0128 \\
+$\mathcal{T}_c$ & 2,266 & 5 & 0.1727 & 44.5 & 6 & 0.0334 & 1.27 & 4.36 / 0.0159 \\
+M3 & 6,254 & 6 & 0.2166 & 160.4 & 7 & 0.0506 & 3.50 & 13.78 / 0.0227 \\
+$\mathcal{T}_f$ & 8,166 & 6 & 0.2352 & 391.6 & 7 & 0.0544 & 4.57 & 30.88 / 0.0265 \\
+M4 & 17,726 & 7 & 0.1727 & 1004.9 & 8 & 0.0439 & 9.90 & 80.92 / 0.0713 \\
+M5 & 40,692 & 8 & 0.1295 & 1956.7 & 9 & 0.0342 & 22.73 & 152.07 / 0.0975 \\
+\midrule
+\multicolumn{9}{l}{\textbf{(C) Material reuse laws on Plate $\mathcal{T}_c$ (\texttt{3-RBM V4} hierarchy frozen from baseline $K_h$, five-seed means):}} \\
+Reuse regime & Parameter / perturbation $\epsilon$ & Mean $\|\Delta K_h\|_\infty/\|\mathbf{K}_h\|_\infty$ & Base $\delta_\infty$ & Perturbed true $\delta_\infty'$ & Tri.\ bound~\maineq{eq:reuse-tri-bound} & Compliance (\%) & Cert.\ $<1$ (\%) & Max invariance diff. \\
+\midrule
+Uniform $E'=\alpha E$ & $\alpha = 0.5$ & 0 ($B_h'=\alpha^{-1}B_h$) & 0.0315 & 0.0315 & -- & 100.0 & 100.0 & 0.00e+00 \\
+Uniform $E'=\alpha E$ & $\alpha = 2.0$ & 0 ($B_h'=\alpha^{-1}B_h$) & 0.0315 & 0.0315 & -- & 100.0 & 100.0 & 0.00e+00 \\
+Uniform $E'=\alpha E$ & $\alpha = 5.0$ & 0 ($B_h'=\alpha^{-1}B_h$) & 0.0315 & 0.0315 & -- & 100.0 & 100.0 & 1.14e-12 \\
+Local hole $\Delta E$ & $\epsilon = 0.005$ & 0.19\% & 0.0315 & 0.0361 & 436.9155 & 100.0 & 0.0 & -- \\
+Local hole $\Delta E$ & $\epsilon = 0.010$ & 0.38\% & 0.0315 & 0.0467 & 873.7995 & 100.0 & 0.0 & -- \\
+Local hole $\Delta E$ & $\epsilon = 0.020$ & 0.75\% & 0.0315 & 0.0729 & 1747.5674 & 100.0 & 0.0 & -- \\
+Local hole $\Delta E$ & $\epsilon = 0.050$ & 1.88\% & 0.0315 & 0.1605 & 4368.8713 & 100.0 & 0.0 & -- \\
+Local hole $\Delta E$ & $\epsilon = 0.100$ & 3.77\% & 0.0315 & 0.3098 & 8737.7111 & 100.0 & 0.0 & -- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+% Table S49: Theorem 1 Upper-Tail J & Trimmed Order-Statistic Audit across all 5 PDE Families
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.6pt}
+\caption{Five-seed calibration upper-tail $J=\{i:S_i\ge q_\sigma\}$ audit of \mainthm{thm:fixed}(1) and its Trimmed Order-Statistic Refinement~\maineq{eq:sharp-scalar-trim} (mean $\pm$ SD across seeds $[42,137,314,271,811]$; $100.0\%$ compliance $q_\sigma/q_{\rm sc} = \overline W_\sigma/\overline W_{\rm sc} \le B_{\rm trim} \le B_0$ on every single seed and benchmark). Trimming $m^*$ upper-tail $\rho$-outliers replaces $B_0 = 1/\min_{i\in J}\rho_i$ by $B_{\rm trim}$, converting non-trivial guarantees even where single calibration tail outliers pull $\min_{i\in J}\rho_i < 1$.}
+\label{tab:opres-rev11-thm1-trim}
+\fitcmametable{%
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Benchmark / target ($\alpha=0.10$) & $n$ ($|J|$) & Obs.\ $q_\sigma/q_{\rm sc}$ & $\min_{i\in J}\rho_i$ & $\operatorname{med}_{i\in J}\rho_i$ & Orig.\ $B_0$ & $m^*$ (mean) & $\rho_{(m^*+1),J}$ & $B_{\rm trim}$ & Comp.\ (\%) \\
+\midrule
+Darcy $64^2$ ID (Liouv.) & 500 (50) & 0.511$\pm$0.036 & 0.652$\pm$0.096 & 1.077$\pm$0.081 & 1.560$\pm$0.228 & 37.2 & 3.270 & 0.990$\pm$0.306 & 100.0 \\
+Burgers $64$ ID (Adv-Diff) & 500 (50) & 0.341$\pm$0.013 & 0.877$\pm$0.095 & 1.663$\pm$0.191 & 1.151$\pm$0.128 & 48.4 & 3.767 & 0.454$\pm$0.075 & 100.0 \\
+Allen--Cahn $64^2$ $T\!=\!1$ ID & 500 (50) & 0.130$\pm$0.005 & 3.292$\pm$0.195 & 6.160$\pm$0.568 & 0.305$\pm$0.018 & 47.6 & 11.758 & 0.145$\pm$0.007 & 100.0 \\
+L-shape $64^2$ ID (\texttt{PCG2}) & 300 (30) & 0.952$\pm$0.081 & 0.540$\pm$0.050 & 1.024$\pm$0.078 & 1.864$\pm$0.157 & 16.4 & 1.119 & 1.332$\pm$0.172 & 100.0 \\
+Plate $\mathcal{T}_c$ ID (Disp.\ $\mathbf{u}_h$) & 400 (40) & 0.250$\pm$0.008 & 1.770$\pm$0.285 & 2.906$\pm$0.071 & 0.577$\pm$0.096 & 35.8 & 6.958 & 0.303$\pm$0.062 & 100.0 \\
+Plate $\mathcal{T}_c$ ID (Elem.\ $\sigma_{\rm vM}$) & 400 (40) & 0.256$\pm$0.011 & 1.824$\pm$0.311 & 2.884$\pm$0.045 & 0.559$\pm$0.082 & 33.2 & 3.768 & 0.330$\pm$0.008 & 100.0 \\
+Cant.\ $4:1$ $\mathcal{T}_c$ ID (Disp.) & 400 (40) & 0.280$\pm$0.037 & 1.545$\pm$0.115 & 2.676$\pm$0.380 & 0.650$\pm$0.048 & 36.8 & 5.715 & 0.311$\pm$0.026 & 100.0 \\
+Cant.\ $4:1$ $\mathcal{T}_c$ ID (Elem.\ $\sigma_{\rm vM}$) & 400 (40) & 0.069$\pm$0.004 & 6.482$\pm$1.306 & 10.773$\pm$1.314 & 0.159$\pm$0.029 & 35.4 & 14.774 & 0.083$\pm$0.019 & 100.0 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+% Table S50: Four-Stage Lifecycle Cost Ledger & Table 5 SPD-AMG-PCG2 Per-Seed Audit
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.25pt}
+\caption{\textbf{(A)} Four-stage lifecycle compute-cost ledger comparing \texttt{OpRes-CP}, \texttt{5-Ensemble + CP}, and direct reference numerical solvers across $N_q\in\{10^2,10^3,10^4\}$ deployment queries (five-seed means; zero extra reference solves for OpRes-CP over the identical \texttt{Train}+\texttt{Val}+\texttt{Cal} split). Note that FEM \texttt{Local-$h$ + NL-Diff} transfers zero-shot from $\mathcal{T}_c$ to $\mathcal{T}_f$ without fine-mesh training/calibration solves. \textbf{(B)} Per-seed \maintab{tab:opres-op-approx} \texttt{SPD-AMG-PCG2} summary confirming $\overline{2\tau(\kappa_i)^2} < 2\tau(\overline\kappa)^2$ strictly by Jensen's inequality since $g''(\kappa)<0$ for $\kappa > 3+2\sqrt{2}\approx 5.83$.}
+\label{tab:opres-rev11-lifecycle-cost}
+\fitcmametable{%
+\begin{tabular}{llrrrrrrrr}
+\toprule
+\multicolumn{10}{l}{\textbf{(A) Four-stage lifecycle cost ledger (Stage 1 Ref.\ solve shared $1:1$; Stage 2 Train; Stage 3 AMG/cert; Stage 4 Online latency \& total amortized time in seconds):}} \\
+Benchmark & Stage 1 Ref.\ (s) & Train 1 / 5 (s) & Offl.\ AMG / Cert (s) & Online 1 / 5 (ms) & $N_q=10^2$ (Op/Ens/Dir) & $N_q=10^3$ (Op/Ens/Dir) & $N_q=10^4$ (Op/Ens/Dir) & Depl.\ $N_q=10^4$ (Op/Ens) & Ratio \\
+\midrule
+Darcy 64$^2$ (Liouv.) & 13.4 & 78.8 / 367.6 & 0.000 / 0.00 & 4.12 / 17.31 & 92.6/382.7/0.6 & 96.3/398.3/5.9 & 133/554/59 & 120/541 & 4.50$\times$ \\
+Burgers 64 (Adv-Diff) & 42.4 & 33.7 / 149.4 & 0.000 / 0.00 & 9.36 / 10.27 & 77.0/192.8/1.5 & 85.4/202.0/15.4 & 170/294/154 & 127/252 & 1.98$\times$ \\
+Allen-Cahn 64$^2$ $T\!=\!1$ & 316.9 & 76.3 / 368.6 & 0.000 / 0.00 & 84.99 / 312.08 & 401.7/716.7/16.3 & 478.2/997.5/162.5 & 1243/3806/1625 & 926/3489 & 3.77$\times$ \\
+L-shape 64$^2$ (AMG-V2) & 5.4 & 20.4 / 100.6 & 0.000 / 0.00 & 8.10 / 18.28 & 26.6/107.8/0.4 & 33.9/124.3/4.2 & 107/289/42 & 101/283 & 2.80$\times$ \\
+Plate $\mathcal{T}_c$ (Fixed-Mat) & 10.4 & 12.6 / 60.4 & 0.025 / 1.25 & 4.11 / 8.49 & 23.4/71.6/0.6 & 27.1/79.3/6.5 & 64/156/65 & 54/145 & 2.70$\times$ \\
+Plate $\mathcal{T}_f$ (Fixed-Mat) & 0.0 (0-shot) & 12.6 / 60.4 & 0.101 / 22.34 & 12.57 / 17.31 & 14.0/62.2/3.2 & 25.3/77.7/32.0 & 138/234/320 & 138/234 & 1.69$\times$ \\
+Cantilever $\mathcal{T}_c$ (Fixed-Mat) & 10.6 & 13.4 / 64.2 & 0.025 / 1.18 & 4.32 / 9.75 & 24.4/75.7/0.7 & 28.3/84.5/6.6 & 67/172/66 & 57/162 & 2.85$\times$ \\
+Cantilever $\mathcal{T}_f$ (Fixed-Mat) & 0.0 (0-shot) & 13.4 / 64.2 & 0.078 / 17.63 & 10.17 / 11.28 & 14.5/65.3/2.8 & 23.6/75.5/27.9 & 115/177/279 & 115/177 & 1.54$\times$ \\
+\midrule
+\multicolumn{10}{l}{\textbf{(B) Per-seed \texttt{SPD-AMG-PCG2} (\maintab{tab:opres-op-approx}) condition number $\kappa_i$ and Chebyshev upper bound $2\tau(\kappa_i)^2$ (verifying strict concavity $g''(\kappa)<0$):}} \\
+Domain / split & Seed 42 ($\kappa/2\tau^2$) & Seed 137 & Seed 314 & Seed 271 & Seed 811 & $\overline{\kappa}$ & $\overline{2\tau(\kappa_i)^2}$ & $2\tau(\overline{\kappa})^2$ & Jensen gap \\
+\midrule
+Darcy $64^2$ ID & 9.31/0.508 & 9.19/0.506 & 10.19/0.541 & 10.30/0.534 & 9.68/0.524 & 9.74 & 0.5226 & 0.5296 & +0.0070 \\
+Darcy $64^2$ OOD-A & 9.48/0.513 & 10.71/0.560 & 10.84/0.563 & 11.15/0.570 & 10.77/0.556 & 10.59 & 0.5526 & 0.5616 & +0.0090 \\
+Darcy $64^2$ OOD-B & 9.21/0.506 & 9.84/0.532 & 9.38/0.512 & 9.93/0.535 & 9.36/0.507 & 9.54 & 0.5184 & 0.5221 & +0.0037 \\
+L-shape $64^2$ ID & 6.68/0.389 & 6.68/0.388 & 6.83/0.394 & 7.23/0.401 & 6.60/0.383 & 6.80 & 0.3912 & 0.3974 & +0.0062 \\
+L-shape $64^2$ OOD-A & 6.91/0.400 & 7.16/0.412 & 6.86/0.396 & 6.81/0.396 & 7.07/0.405 & 6.96 & 0.4017 & 0.4054 & +0.0038 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+

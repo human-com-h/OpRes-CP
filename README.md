@@ -125,6 +125,7 @@ python -X utf8 scripts/rev9_task1_label_free_cert.py
 python -X utf8 scripts/rev9_task2_wcp_diagnostics.py
 python -X utf8 scripts/rev9_task3_cantilever_overlap_gate.py
 python -X utf8 scripts/rev10_cmame_final_checks.py
+python -X utf8 scripts/rev11_cmame_closure.py
 ```
 
 #### 3C. From-Scratch Training & Full Benchmark Execution
@@ -147,10 +148,11 @@ OpRes-CP/
 ├── assets/graphical_abstract.png       # Graphical Abstract
 ├── configs/*.json                      # 8 locked experimental & ablation specifications
 ├── results/                            # Committed five-seed summary JSON/CSV & frozen manifests
-├── scripts/                            # 73 scripts (71 core experiment/audit/plotting + 2 Tier 2/3 helpers)
+├── scripts/                            # 74 scripts (72 core experiment/audit/plotting + 2 Tier 2/3 helpers)
 │   ├── download_artifacts.py           # Tier 3 GitHub/Zenodo artifact downloader & SHA-256 verifier
 │   ├── reproduce_summary_artifacts.py  # Tier 2 zero-weight table & figure builder (27 .tex, 12 figs)
-│   └── rev10_cmame_final_checks.py     # Zero-retraining margin, fine BR/ZZ, homogeneity & D.7/latency checks
+│   ├── rev10_cmame_final_checks.py     # Zero-retraining margin, fine BR/ZZ, homogeneity & D.7/latency checks
+│   └── rev11_cmame_closure.py          # Final two-regime cross-grid, Algo 1/2 cert scaling, B_trim & cost ledger
 ├── tests/quick_verify.py               # Tier 1 <30s CPU self-check (6 suites)
 ├── SHA256SUMS.txt                      # SHA-256 digest manifest (configs, summaries, release tars)
 ├── CITATION.cff                        # Citation metadata (CFF 1.2.0)
@@ -183,6 +185,7 @@ Frozen checkpoint bundles verified by `scripts/download_artifacts.py` and `SHA25
 | **Proposition 3, Operator Norms & Certificate Tables** | `scripts/rev5_tables_figures.py`–`rev9_tables.py` | `outputs/tables/rev5_prop3_table.tex`–`rev9_prop3_table.tex` |
 | **WCP Diagnostics, Unified Shift Regimes & Gates** | `scripts/rev7_tables_figures.py`, `scripts/rev9_tables.py` | `outputs/tables/rev7_gates_table.tex`, `rev9_wcp_unified.tex` |
 | **Cross-Grid Margins, Fine BR/ZZ, Floor & D.7 Audit** | `scripts/rev10_cmame_final_checks.py` | `results/phase3_revision_v10/cmame_final_checks.json`, `outputs/tables/rev10_final_audit_tables.tex` |
+| **Two-Regime Kernel, Algo 1/2 Scaling, $B_{\rm trim}$ & Lifecycle Ledger** | `scripts/rev11_cmame_closure.py` | `results/phase3_revision_v11/cmame_closure.json`, `outputs/tables/rev11_closure_tables.tex` |
 
 ---
 
