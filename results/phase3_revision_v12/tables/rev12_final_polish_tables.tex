@@ -5,29 +5,29 @@
 \centering
 \scriptsize
 \setlength{\tabcolsep}{1.25pt}
-\caption{High-probability Algorithm~2 (Kuczy\'nski and Wo\'zniakowski~\cite{kuczynski1992estimating}, Theorem~4.2(b); $\varepsilon=0.05$, $r=2$ independent starts, $\eta_{\rm fail}\le 10^{-12}$, DGKS full reorthogonalization with $\max\|Q^T Q - I\|_2 \le 10^{-13}$, zero Ritz early stopping) complementary cantilever scaling and overlapping deterministic verification (perforated plate M1--M5 KW metrics appear in \supptab{tab:opres-rev11-cert-scaling}B). \textbf{(A)} Scalable Algorithm~2 bounds $\delta_{\rm spec,KW}^{(k)} := \sqrt{M\,\theta_{\max}/(1-\varepsilon)}$ on $4:1$ Cantilever $\mathcal{T}_c, \mathcal{T}_f$ ($2{,}412$--$7{,}430$ free DOFs, five locked seeds). \textbf{(B)} On all five overlapping plate meshes (M1, $\mathcal{T}_c$, M2, M3, $\mathcal{T}_f$) at both $k=4$ and $k=k_{\min}$, deterministic $\delta_\infty^{(k)}\le \delta_{\rm spec,KW}^{(k)}$ holds $100.0\%$ across all $50$ mesh--seed--cycle pairs, while Plate M5 ($40,692$ DOFs, $t=45$, $\eta_{\rm fail}=5.72\times 10^{-13}$) certifies at $k_{\min}=8$ ($\delta_{\rm spec,KW}^{(8)}=0.1329<1$) in $37.38\text{ s}$ and $30.86\text{ MB}$ RAM vs.\ $13.2\text{ GB}$ dense.}
+\caption{High-probability Algorithm~2 (Kuczy\'nski and Wo\'zniakowski~\cite{kuczynski1992estimating}, Theorem~4.2(a); $\varepsilon=0.05$, $r=2$ independent starts, $\eta_{\rm fail}\le 10^{-12}$, DGKS full reorthogonalization with $\max\|Q^T Q - I\|_2 \le 1.30\times 10^{-15}\le 10^{-13}$, zero Ritz early stopping with scale-aware orthogonal random restart [$0$ restarts on all reported meshes], and zero-extra-matvec float64 factorization/Rayleigh--Ritz guard $\max\Delta_{\rm fp}=2.46\times 10^{-12}$) complementary cantilever scaling and overlapping deterministic verification (perforated plate M1--M5 KW metrics appear in \supptab{tab:opres-rev11-cert-scaling}B). \textbf{(A)} Scalable Algorithm~2 bounds $\delta_{\rm spec,KW}^{(k)} := \sqrt{M\,\theta_{\rm safe,\max}/(1-\varepsilon)}$ on $4:1$ Cantilever $\mathcal{T}_c, \mathcal{T}_f$ ($2{,}412$--$7{,}430$ free DOFs, five locked seeds). \textbf{(B)} On all five overlapping plate meshes (M1, $\mathcal{T}_c$, M2, M3, $\mathcal{T}_f$) at $k=4$ and $k=k_{\min}$, deterministic $\delta_\infty^{(k)}\le \delta_{\rm spec,KW}^{(k)}$ holds $100.0\%$ across all $45$ overlapping mesh--seed--cycle pairs ($9$ distinct $(\text{mesh},k)$ configurations $\times 5$ seeds, as $k_{\min}=4$ coincides with $k=4$ on M1), while Plate M5 ($40,692$ DOFs, $t=45$, $\eta_{\rm fail}=5.72\times 10^{-13}$) certifies at $k_{\min}=8$ ($\delta_{\rm spec,KW}^{(8)}=0.1329<1$) in $35.92\text{ s}$ and $90.10\text{ MB}$ RAM vs.\ $13.2\text{ GB}$ dense.}
 \label{tab:opres-rev12-kw-overlap}
 \fitcmametable{%
 \begin{tabular}{lrrrrrrrrrr}
 \toprule
-\multicolumn{11}{l}{\textbf{(A) Algorithm~2 (Kuczy\'nski--Wo\'zniakowski 1992 Thm.\ 4.2b, $\varepsilon=0.05$, $r=2$, $\eta_{\rm fail}\le 10^{-12}$): $4:1$ Cantilever $\mathcal{T}_c,\mathcal{T}_f$ (Plate M1--M5 in \supptab{tab:opres-rev11-cert-scaling}B):}} \\
+\multicolumn{11}{l}{\textbf{(A) Algorithm~2 (Kuczy\'nski--Wo\'zniakowski 1992 Thm.\ 4.2a, $\varepsilon=0.05$, $r=2$, $\eta_{\rm fail}\le 10^{-12}$, $\Delta_{\rm fp}$-guarded, $0$ restarts): $4:1$ Cantilever $\mathcal{T}_c,\mathcal{T}_f$ (Plate M1--M5 in \supptab{tab:opres-rev11-cert-scaling}B):}} \\
 Mesh & $M$ & $t(M)$ & $\eta_{\rm fail}$ & $k_{\min}$ ($<\!1$) & $\delta_{\rm spec,KW}^{(k_{\min})}$ & Cert (ms) & $k_{0.25}$ & $\delta_{\rm spec,KW}^{(k_{0.25})}$ & RAM (MB) & Lift ($k_{\min}$) / $\widehat\rho_{\rm cert}$ (ms) \\
 \midrule
-Cant.\ $\mathcal{T}_c$ & 2,412 & 42 & 4.96$\times 10^{-13}$ & 6 & 0.2157 & 844.7 & 7 & 0.0443 & 1.74 & 5.16 / 0.0159 \\
-Cant.\ $\mathcal{T}_f$ & 7,430 & 43 & 6.25$\times 10^{-13}$ & 6 & 0.4688 & 3257.9 & 7 & 0.0828 & 5.47 & 21.21 / 0.0248 \\
+Cant.\ $\mathcal{T}_c$ & 2,412 & 42 & 4.96$\times 10^{-13}$ & 6 & 0.2157 & 845.6 & 7 & 0.0443 & 5.02 & 4.71 / 0.0159 \\
+Cant.\ $\mathcal{T}_f$ & 7,430 & 43 & 6.25$\times 10^{-13}$ & 6 & 0.4688 & 3264.2 & 7 & 0.0828 & 15.82 & 16.86 / 0.0250 \\
 \midrule
 \multicolumn{11}{l}{\textbf{(B) Overlapping direct verification on Plate M1--$\mathcal{T}_f$: Algorithm~1 exact $\delta_\infty^{(k)}$ ($\eta_{\rm fail}=0$) vs.\ Algorithm~2 KW bound $\delta_{\rm spec,KW}^{(k)}$:}} \\
 Mesh & $M$ & $k$ & Alg.\ 1 $\delta_\infty^{(k)}$ & Alg.\ 2 $\delta_{\rm spec,KW}^{(k)}$ & Ratio $\delta_{\rm spec,KW}/\delta_\infty$ & Comp.\ (\%) & Alg.\ 1 time (ms) & Alg.\ 2 time (ms) & Alg.\ 1 RAM (MB) & Alg.\ 2 RAM (MB) \\
 \midrule
-M1 & 1,018 & 4 & 0.0178 & 0.5051 & 27.78$\times$ & 100.0 & 138.3 & 171.2 & 8.14 & 0.73 \\
-$\mathcal{T}_c$ & 2,266 & 4 & 0.0315 & 0.9315 & 29.39$\times$ & 100.0 & 1200.4 & 466.8 & 18.13 & 1.63 \\
-$\mathcal{T}_c$ & 2,266 & 5 & 0.0058 & 0.1772 & 30.09$\times$ & 100.0 & 1415.4 & 574.6 & 18.13 & 1.63 \\
-M2 & 2,254 & 4 & 0.0365 & 1.0365 & 28.23$\times$ & 100.0 & 1144.2 & 479.8 & 18.00 & 1.62 \\
-M2 & 2,254 & 5 & 0.0072 & 0.2101 & 28.94$\times$ & 100.0 & 1435.2 & 598.7 & 18.00 & 1.62 \\
-M3 & 6,254 & 4 & 0.0900 & 4.2389 & 46.92$\times$ & 100.0 & 9246.0 & 1488.9 & 49.82 & 4.54 \\
-M3 & 6,254 & 6 & 0.0046 & 0.2222 & 48.07$\times$ & 100.0 & 13304.2 & 2250.0 & 49.82 & 4.54 \\
-$\mathcal{T}_f$ & 8,166 & 4 & 0.0898 & 5.0017 & 55.27$\times$ & 100.0 & 24983.9 & 2671.5 & 65.01 & 6.06 \\
-$\mathcal{T}_f$ & 8,166 & 6 & 0.0045 & 0.2413 & 52.87$\times$ & 100.0 & 38808.3 & 3860.9 & 65.01 & 6.06 \\
+M1 & 1,018 & 4 & 0.0178 & 0.5051 & 27.78$\times$ & 100.0 & 481.9 & 256.2 & 8.14 & 2.15 \\
+$\mathcal{T}_c$ & 2,266 & 4 & 0.0315 & 0.9315 & 29.39$\times$ & 100.0 & 2321.8 & 887.8 & 18.13 & 4.72 \\
+$\mathcal{T}_c$ & 2,266 & 5 & 0.0058 & 0.1772 & 30.09$\times$ & 100.0 & 1955.8 & 1278.4 & 18.13 & 4.72 \\
+M2 & 2,254 & 4 & 0.0365 & 1.0365 & 28.23$\times$ & 100.0 & 1560.7 & 582.2 & 18.00 & 4.70 \\
+M2 & 2,254 & 5 & 0.0072 & 0.2101 & 28.94$\times$ & 100.0 & 2057.0 & 720.2 & 18.00 & 4.70 \\
+M3 & 6,254 & 4 & 0.0900 & 4.2389 & 46.92$\times$ & 100.0 & 16268.4 & 2723.0 & 49.82 & 13.30 \\
+M3 & 6,254 & 6 & 0.0046 & 0.2222 & 48.07$\times$ & 100.0 & 22020.9 & 4582.2 & 49.82 & 13.30 \\
+$\mathcal{T}_f$ & 8,166 & 4 & 0.0898 & 5.0017 & 55.27$\times$ & 100.0 & 29382.4 & 4608.9 & 65.01 & 17.42 \\
+$\mathcal{T}_f$ & 8,166 & 6 & 0.0045 & 0.2413 & 52.87$\times$ & 100.0 & 39067.2 & 6781.6 & 65.01 & 17.42 \\
 \bottomrule
 \end{tabular}%
 }
@@ -45,35 +45,35 @@ $\mathcal{T}_f$ & 8,166 & 6 & 0.0045 & 0.2413 & 52.87$\times$ & 100.0 & 38808.3 
 \toprule
 Geometry / split & Operator & \multicolumn{2}{c}{Disp.\ $\mathbf u_h$ cov / act / m90} & \multicolumn{2}{c}{Elem.\ $\sigma_{\rm vM}$ cov / act / m90} & Cor.\ 1 Comp / $\%\!>\!1$ ($\overline{\widehat\rho_{\rm cert}}$) & Fix-Mat Total (ms) & Online $\widehat\rho_{\rm cert}$ (ms) \\
 \midrule
-Plate $\mathcal{T}_c$ ID & \textbf{3-RBM V2} (Deploy) & \multicolumn{2}{c}{90.48\% / 0.1062 / 0.1060} & \multicolumn{2}{c}{90.92\% / 1.175 / 1.167} & 100.0\% / 0.0\% (0.446) & 4.11 & 0.0155 \\
- & 3-RBM V4 (Alg.\ 1 cert.) & \multicolumn{2}{c}{90.48\% / 0.1074 / 0.1074} & \multicolumn{2}{c}{90.92\% / 1.178 / 1.171} & 100.0\% / 100.0\% (2.731) & 5.53 & 0.0155 \\
- & 3-RBM V5 (Alg.\ 2 KW) & \multicolumn{2}{c}{90.48\% / 0.1075 / 0.1074} & \multicolumn{2}{c}{90.84\% / 1.178 / 1.172} & 100.0\% / 96.0\% (1.732) & 5.60 & 0.0155 \\
- & Exact $\mathbf K_h^{-1}$ (Oracle) & \multicolumn{2}{c}{90.48\% / 0.1075 / 0.1074} & \multicolumn{2}{c}{90.80\% / 1.178 / 1.172} & 100.0\% / 100.0\% (3.068) & 7.45 & 0.0155 \\
+Plate $\mathcal{T}_c$ ID & \textbf{3-RBM V2} (Deploy) & \multicolumn{2}{c}{90.48\% / 0.1062 / 0.1060} & \multicolumn{2}{c}{90.92\% / 1.175 / 1.167} & 100.0\% / 0.0\% (0.446) & 4.11 & 0.0158 \\
+ & 3-RBM V4 (Alg.\ 1 cert.) & \multicolumn{2}{c}{90.48\% / 0.1074 / 0.1074} & \multicolumn{2}{c}{90.92\% / 1.178 / 1.171} & 100.0\% / 100.0\% (2.731) & 5.53 & 0.0158 \\
+ & 3-RBM V5 (Alg.\ 2 KW) & \multicolumn{2}{c}{90.48\% / 0.1075 / 0.1074} & \multicolumn{2}{c}{90.84\% / 1.178 / 1.172} & 100.0\% / 96.0\% (1.732) & 9.91 & 0.0158 \\
+ & Exact $\mathbf K_h^{-1}$ (Oracle) & \multicolumn{2}{c}{90.48\% / 0.1075 / 0.1074} & \multicolumn{2}{c}{90.80\% / 1.178 / 1.172} & 100.0\% / 100.0\% (3.068) & 7.45 & 0.0158 \\
  & 5-Member Ensemble (mean) & \multicolumn{2}{c}{90.00\% / 0.9976 / 0.9893} & \multicolumn{2}{c}{90.16\% / 8.471 / 8.440} & N/A & 8.49 & -- \\
 \addlinespace[2pt]
-Plate $\mathcal{T}_f$ Fine & \textbf{3-RBM V2} (Deploy) & \multicolumn{2}{c}{100.00\% / 0.1062 / 0.0951} & \multicolumn{2}{c}{93.00\% / 1.127 / 1.104} & 100.0\% / 0.0\% (0.374) & 12.57 & 0.0260 \\
- & 3-RBM V4 (Alg.\ 1 cert.) & \multicolumn{2}{c}{99.92\% / 0.1083 / 0.0965} & \multicolumn{2}{c}{93.24\% / 1.134 / 1.110} & 100.0\% / 100.0\% (2.193) & 19.26 & 0.0260 \\
- & 3-RBM V6 (Alg.\ 2 KW) & \multicolumn{2}{c}{99.92\% / 0.1084 / 0.0965} & \multicolumn{2}{c}{93.24\% / 1.134 / 1.111} & 100.0\% / 76.0\% (1.421) & 28.66 & 0.0260 \\
- & Exact $\mathbf K_h^{-1}$ (Oracle) & \multicolumn{2}{c}{99.92\% / 0.1084 / 0.0965} & \multicolumn{2}{c}{93.24\% / 1.134 / 1.111} & 100.0\% / 100.0\% (3.493) & 30.83 & 0.0260 \\
+Plate $\mathcal{T}_f$ Fine & \textbf{3-RBM V2} (Deploy) & \multicolumn{2}{c}{100.00\% / 0.1062 / 0.0951} & \multicolumn{2}{c}{93.00\% / 1.127 / 1.104} & 100.0\% / 0.0\% (0.374) & 12.57 & 0.0420 \\
+ & 3-RBM V4 (Alg.\ 1 cert.) & \multicolumn{2}{c}{99.92\% / 0.1083 / 0.0965} & \multicolumn{2}{c}{93.24\% / 1.134 / 1.110} & 100.0\% / 100.0\% (2.193) & 19.26 & 0.0420 \\
+ & 3-RBM V6 (Alg.\ 2 KW) & \multicolumn{2}{c}{99.92\% / 0.1084 / 0.0965} & \multicolumn{2}{c}{93.24\% / 1.134 / 1.111} & 100.0\% / 76.0\% (1.421) & 44.19 & 0.0420 \\
+ & Exact $\mathbf K_h^{-1}$ (Oracle) & \multicolumn{2}{c}{99.92\% / 0.1084 / 0.0965} & \multicolumn{2}{c}{93.24\% / 1.134 / 1.111} & 100.0\% / 100.0\% (3.493) & 30.83 & 0.0420 \\
  & 5-Member Ensemble (mean) & \multicolumn{2}{c}{80.92\% / 0.9755 / 1.1919} & \multicolumn{2}{c}{79.44\% / 8.428 / 11.091} & N/A & 17.31 & -- \\
-Plate M5 ($40.7\text{k}$) & 3-RBM V8 (Alg.\ 2 KW) & \multicolumn{2}{c}{-- (Scalability ext.)} & \multicolumn{2}{c}{-- ($\delta_{\rm spec,KW}^{(8)}=0.1329<1$)} & Cert.\ $<1$ ($\eta_{\rm fail}\le 10^{-12}$) & 189.33 (lift) & 0.0883 \\
+Plate M5 ($40.7\text{k}$) & 3-RBM V8 (Alg.\ 2 KW) & \multicolumn{2}{c}{-- (Scalability ext.)} & \multicolumn{2}{c}{-- ($\delta_{\rm spec,KW}^{(8)}=0.1329<1$)} & Cert.\ $<1$ ($\eta_{\rm fail}\le 10^{-12}$) & 191.39 (lift) & 0.0896 \\
 \addlinespace[2pt]
-Plate \texttt{OOD-Lam\'e} & \textbf{3-RBM V2} (Deploy) & \multicolumn{2}{c}{96.48\% / 0.2584 / 0.2470} & \multicolumn{2}{c}{99.12\% / 2.168 / 1.965} & 100.0\% / 0.0\% (0.364) & 4.11 & 0.0155 \\
- & 3-RBM V4 (Alg.\ 1 cert.) & \multicolumn{2}{c}{97.88\% / 0.2656 / 0.2511} & \multicolumn{2}{c}{99.24\% / 2.196 / 1.986} & 100.0\% / 72.0\% (1.497) & 5.53 & 0.0155 \\
- & 3-RBM V5 (Alg.\ 2 KW) & \multicolumn{2}{c}{97.92\% / 0.2659 / 0.2513} & \multicolumn{2}{c}{99.24\% / 2.197 / 1.987} & 100.0\% / 8.0\% (0.502) & 5.60 & 0.0155 \\
- & Exact $\mathbf K_h^{-1}$ (Oracle) & \multicolumn{2}{c}{97.92\% / 0.2661 / 0.2513} & \multicolumn{2}{c}{99.24\% / 2.197 / 1.987} & 100.0\% / 100.0\% (3.027) & 7.45 & 0.0155 \\
+Plate \texttt{OOD-Lam\'e} & \textbf{3-RBM V2} (Deploy) & \multicolumn{2}{c}{96.48\% / 0.2584 / 0.2470} & \multicolumn{2}{c}{99.12\% / 2.168 / 1.965} & 100.0\% / 0.0\% (0.364) & 4.11 & 0.0158 \\
+ & 3-RBM V4 (Alg.\ 1 cert.) & \multicolumn{2}{c}{97.88\% / 0.2656 / 0.2511} & \multicolumn{2}{c}{99.24\% / 2.196 / 1.986} & 100.0\% / 72.0\% (1.497) & 5.53 & 0.0158 \\
+ & 3-RBM V5 (Alg.\ 2 KW) & \multicolumn{2}{c}{97.92\% / 0.2659 / 0.2513} & \multicolumn{2}{c}{99.24\% / 2.197 / 1.987} & 100.0\% / 8.0\% (0.502) & 9.91 & 0.0158 \\
+ & Exact $\mathbf K_h^{-1}$ (Oracle) & \multicolumn{2}{c}{97.92\% / 0.2661 / 0.2513} & \multicolumn{2}{c}{99.24\% / 2.197 / 1.987} & 100.0\% / 100.0\% (3.027) & 7.45 & 0.0158 \\
  & 5-Member Ensemble (mean) & \multicolumn{2}{c}{77.24\% / 2.2437 / 3.3088} & \multicolumn{2}{c}{91.44\% / 17.321 / 16.376} & N/A & 8.49 & -- \\
 \addlinespace[2pt]
 Cant.\ $4:1$ $\mathcal{T}_c$ ID & \textbf{3-RBM V2} (Deploy) & \multicolumn{2}{c}{90.52\% / 4.3779 / 4.3743} & \multicolumn{2}{c}{90.40\% / 8.861 / 8.845} & 100.0\% / 0.0\% (0.219) & 4.32 & 0.0159 \\
  & 3-RBM V4 (Alg.\ 1 cert.) & \multicolumn{2}{c}{90.36\% / 4.4269 / 4.4230} & \multicolumn{2}{c}{90.28\% / 8.883 / 8.865} & 100.0\% / 60.0\% (1.293) & 5.63 & 0.0159 \\
- & 3-RBM V6 (Alg.\ 2 KW) & \multicolumn{2}{c}{90.32\% / 4.4283 / 4.4244} & \multicolumn{2}{c}{90.28\% / 8.883 / 8.865} & 100.0\% / 56.0\% (1.159) & 7.73 & 0.0159 \\
+ & 3-RBM V6 (Alg.\ 2 KW) & \multicolumn{2}{c}{90.32\% / 4.4283 / 4.4244} & \multicolumn{2}{c}{90.28\% / 8.883 / 8.865} & 100.0\% / 56.0\% (1.159) & 7.28 & 0.0159 \\
  & Exact $\mathbf K_h^{-1}$ (Oracle) & \multicolumn{2}{c}{90.32\% / 4.4283 / 4.4245} & \multicolumn{2}{c}{90.28\% / 8.883 / 8.865} & 100.0\% / 100.0\% (2.406) & 7.52 & 0.0159 \\
  & 5-Member Ensemble (mean) & \multicolumn{2}{c}{90.32\% / 40.3815 / 40.0722} & \multicolumn{2}{c}{90.32\% / 75.811 / 75.036} & N/A & 9.75 & -- \\
 \addlinespace[2pt]
-Cant.\ $4:1$ $\mathcal{T}_f$ Fine & \textbf{3-RBM V2} (Deploy) & \multicolumn{2}{c}{99.68\% / 9.1916 / 7.4757} & \multicolumn{2}{c}{90.88\% / 8.914 / 8.766} & 100.0\% / 0.0\% (0.125) & 10.17 & 0.0248 \\
- & 3-RBM V4 (Alg.\ 1 cert.) & \multicolumn{2}{c}{100.00\% / 9.4403 / 7.7614} & \multicolumn{2}{c}{91.04\% / 8.950 / 8.790} & 100.0\% / 0.0\% (0.560) & 15.23 & 0.0248 \\
- & 3-RBM V6 (Alg.\ 2 KW) & \multicolumn{2}{c}{100.00\% / 9.4463 / 7.7702} & \multicolumn{2}{c}{91.04\% / 8.951 / 8.790} & 100.0\% / 0.0\% (0.517) & 26.04 & 0.0248 \\
- & Exact $\mathbf K_h^{-1}$ (Oracle) & \multicolumn{2}{c}{100.00\% / 9.4465 / 7.7704} & \multicolumn{2}{c}{91.04\% / 8.951 / 8.790} & 100.0\% / 100.0\% (2.473) & 27.05 & 0.0248 \\
+Cant.\ $4:1$ $\mathcal{T}_f$ Fine & \textbf{3-RBM V2} (Deploy) & \multicolumn{2}{c}{99.68\% / 9.1916 / 7.4757} & \multicolumn{2}{c}{90.88\% / 8.914 / 8.766} & 100.0\% / 0.0\% (0.125) & 10.17 & 0.0250 \\
+ & 3-RBM V4 (Alg.\ 1 cert.) & \multicolumn{2}{c}{100.00\% / 9.4403 / 7.7614} & \multicolumn{2}{c}{91.04\% / 8.950 / 8.790} & 100.0\% / 0.0\% (0.560) & 15.23 & 0.0250 \\
+ & 3-RBM V6 (Alg.\ 2 KW) & \multicolumn{2}{c}{100.00\% / 9.4463 / 7.7702} & \multicolumn{2}{c}{91.04\% / 8.951 / 8.790} & 100.0\% / 0.0\% (0.517) & 21.69 & 0.0250 \\
+ & Exact $\mathbf K_h^{-1}$ (Oracle) & \multicolumn{2}{c}{100.00\% / 9.4465 / 7.7704} & \multicolumn{2}{c}{91.04\% / 8.951 / 8.790} & 100.0\% / 100.0\% (2.473) & 27.05 & 0.0250 \\
  & 5-Member Ensemble (mean) & \multicolumn{2}{c}{74.92\% / 40.0558 / 52.7101} & \multicolumn{2}{c}{81.48\% / 76.733 / 83.129} & N/A & 11.28 & -- \\
 \bottomrule
 \end{tabular}%

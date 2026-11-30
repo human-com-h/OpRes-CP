@@ -268,11 +268,14 @@ def check_extended_v5_v9_audit() -> str:
             assert 0.0 <= auroc <= 1.0, f"Invalid AUROC in {reg}/{gname}: {auroc}"
         assert d["gates"]["phys_rms_z"]["auroc"]["mean"] > 0.80
 
-    # 5) Revision v12 KW Lanczos (M1–M5), 50/50 overlap & eps_abs=1e-10 exactness audit
+    # 5) Revision v12 KW Thm 4.2(a) Lanczos (M1–M5, Delta_fp), 45/45 overlap & eps_abs=1e-10 exactness audit
     v12 = json.loads((ROOT / "results/phase3_revision_v12/cmame_final_polish.json").read_text(encoding="utf-8"))
     a1_v12 = v12["task_a1_kw_lanczos"]
     assert a1_v12["plate_meshes"]["M5"]["by_k"]["8"]["delta_spec_kw"]["mean"] < 0.25
     assert a1_v12["plate_meshes"]["M5"]["max_orth_err_all"] <= 1e-13
+    assert a1_v12["n_overlapping_configs"] == 9 and a1_v12["n_overlapping_checks"] == 45
+    assert a1_v12["global_n_restarts_total"] == 0
+    assert a1_v12["global_delta_fp_max"] <= 1e-11
     for ov_m in a1_v12["overlapping_algo1_vs_algo2"].values():
         for ov_k in ov_m.values():
             assert abs(ov_k["compliant"]["min"] - 1.0) < 1e-12

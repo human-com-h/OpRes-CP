@@ -4,8 +4,9 @@ Pure CPU post-processing and frozen-checkpoint forward evaluation across the 5 l
 formal seeds [42, 137, 314, 271, 811], strictly isolating Train/Val/Cal/Test:
   - Task A1: Algorithm 2 multi-start (r=2) fully reorthogonalized (DGKS) randomized
              Lanczos high-probability spectral upper bound (Kuczynski & Wozniakowski 1992,
-             Theorem 4.2(b), eps=0.05, eta_fail<=1e-12, fixed t(M) steps without Ritz
-             early stopping; ||Q^T Q - I||_2 <= 1e-13 at every step).
+             Theorem 4.2(a), eps=0.05, eta_fail<=1e-12, fixed t(M) steps without Ritz
+             early stopping; orthogonal random restart on scale-aware breakdown;
+             zero-extra-matvec float64 guard Delta_fp; ||Q^T Q - I||_2 <= 1e-13 at every step).
              Evaluated across Plate M1, T_c, M2, M3, T_f, M4, M5 (1,018 to 40,692 DOFs)
              and Cantilever T_c, T_f (2,412 and 7,430 DOFs), plus direct 100% overlapping
              comparison against Algorithm 1 exact deterministic delta_inf on M1..T_f at
@@ -255,7 +256,7 @@ def algo1_streaming_rowsum_delta_inf(K_sp, lv, cycles=4, block=128, K_lift=None,
 
 
 def kw_fixed_steps_and_eta(m, eps=0.05, r_starts=2, eta_fail_target=1e-12):
-    """Kuczynski & Wozniakowski (1992, Theorem 4.2(b)) deterministic step formula & failure prob."""
+    """Kuczynski & Wozniakowski (1992, Theorem 4.2(a)) deterministic step formula & failure prob."""
     t_steps = int(math.ceil(0.5 * (1.0 + (1.0 / math.sqrt(eps)) * math.log((1.648 * math.sqrt(float(m))) / (eta_fail_target ** (1.0 / float(r_starts)))))))
     p1 = min(1.0, 1.648 * math.sqrt(float(m)) * math.exp(-math.sqrt(eps) * float(2 * t_steps - 1)))
     eta_exact = p1 ** r_starts
@@ -263,10 +264,13 @@ def kw_fixed_steps_and_eta(m, eps=0.05, r_starts=2, eta_fail_target=1e-12):
 
 
 def algo2_lanczos_kw(K_sp, lv, k, eps=0.05, r_starts=2, eta_fail_target=1e-12, seed=12345, check_orth_every_step=True):
-    """Algorithm 2: Multi-start DGKS randomized Lanczos on S_k = E_k^T E_k (KW 1992 Thm 4.2(b)).
+    """Algorithm 2: Multi-start DGKS randomized Lanczos on S_k = E_k^T E_k (KW 1992 Thm 4.2(a)).
 
-    Strictly fixed t(M) steps per start (no Ritz residual early stopping; stops early ONLY upon
-    exact Krylov invariant-subspace breakdown beta_j <= 1e-14). Asserts ||Q^T Q - I||_2 <= 1e-13.
+    Executes the exact full t(M) steps per start (no Ritz early stopping; on scale-aware
+    invariant-subspace breakdown beta_j <= 1e-15 * ||w_raw||_2, sets beta_j=0 and performs an
+    orthogonal random restart via two-pass DGKS). Stores U_t and W_t at zero extra matvec cost
+    to compute exact float64 Rayleigh-Ritz / Lanczos factorization guard Delta_fp^{(s)}.
+    Asserts ||Q^T Q - I||_2 <= 1e-13 and steps_per_start == [t_steps] * r_starts.
     """
     m = K_sp.shape[0]
     t_steps, eta_exact = kw_fixed_steps_and_eta(m, eps=eps, r_starts=r_starts, eta_fail_target=eta_fail_target)
@@ -284,22 +288,36 @@ def algo2_lanczos_kw(K_sp, lv, k, eps=0.05, r_starts=2, eta_fail_target=1e-12, s
             x = x - (K_sp @ _vcycle_1d_fast(lv, x, idx=0, nu=2))
         return x
 
+    u_mach = 2.0 ** (-53)
     rng = np.random.default_rng(seed)
-    thetas = []
+    thetas_raw = []
+    thetas_safe = []
+    delta_fps = []
+    gamma_facs = []
+    gamma_rrs = []
+    gamma_orths = []
+    restarts_list = []
     steps_used = []
     max_orth_err = 0.0
 
     for _s in range(r_starts):
         q0 = rng.normal(size=m)
-        q0 /= max(float(np.linalg.norm(q0)), 1e-30)
+        q0 /= max(float(np.linalg.norm(q0)), 1e-300)
         Q = np.zeros((t_steps + 1, m), dtype=np.float64)
+        U_t = np.zeros((t_steps, m), dtype=np.float64)
+        W_t = np.zeros((t_steps, m), dtype=np.float64)
         Q[0] = q0
         alphas = np.zeros(t_steps, dtype=np.float64)
         betas = np.zeros(t_steps, dtype=np.float64)
-        s_cnt = 0
+        n_restarts = 0
 
         for j in range(t_steps):
-            w = apply_EkT(apply_Ek(Q[j]))
+            u_j = apply_Ek(Q[j])
+            w_raw = apply_EkT(u_j)
+            U_t[j] = u_j
+            W_t[j] = w_raw
+
+            w = w_raw.copy()
             if j > 0:
                 w = w - betas[j - 1] * Q[j - 1]
             aj = float(np.dot(w, Q[j]))
@@ -311,11 +329,28 @@ def algo2_lanczos_kw(K_sp, lv, k, eps=0.05, r_starts=2, eta_fail_target=1e-12, s
             c2 = Q[:j + 1] @ w
             w = w - c2 @ Q[:j + 1]
             bj = float(np.linalg.norm(w))
-            betas[j] = bj
-            s_cnt = j + 1
-            if bj <= 1e-14:
-                break
-            Q[j + 1] = w / bj
+            w_raw_norm = float(np.linalg.norm(w_raw))
+
+            if bj <= 1e-15 * max(w_raw_norm, 1e-300):
+                betas[j] = 0.0
+                n_restarts += 1
+                q_new = None
+                for _ in range(16):
+                    g_r = rng.normal(size=m)
+                    c1_r = Q[:j + 1] @ g_r
+                    g_r = g_r - c1_r @ Q[:j + 1]
+                    c2_r = Q[:j + 1] @ g_r
+                    g_r = g_r - c2_r @ Q[:j + 1]
+                    gn = float(np.linalg.norm(g_r))
+                    if gn > 1e-12:
+                        q_new = g_r / gn
+                        break
+                assert q_new is not None, f"Failed orthogonal restart vector generation at step {j}"
+                Q[j + 1] = q_new
+            else:
+                betas[j] = bj
+                Q[j + 1] = w / bj
+
             if check_orth_every_step:
                 G = Q[:j + 2] @ Q[:j + 2].T
                 G[np.arange(j + 2), np.arange(j + 2)] -= 1.0
@@ -323,29 +358,60 @@ def algo2_lanczos_kw(K_sp, lv, k, eps=0.05, r_starts=2, eta_fail_target=1e-12, s
                 max_orth_err = max(max_orth_err, orth_err)
                 assert orth_err <= 1e-13, f"DGKS orthogonality loss ||Q^T Q - I||_2 = {orth_err:.3e} > 1e-13"
 
-        if not check_orth_every_step and s_cnt > 0:
-            G = Q[:s_cnt] @ Q[:s_cnt].T
-            G[np.arange(s_cnt), np.arange(s_cnt)] -= 1.0
-            orth_err = float(np.linalg.norm(G, ord=2))
-            max_orth_err = max(max_orth_err, orth_err)
-            assert orth_err <= 1e-13
+        Q_t_rows = Q[:t_steps]
+        G_t = Q_t_rows @ Q_t_rows.T
+        G_t[np.arange(t_steps), np.arange(t_steps)] -= 1.0
+        gamma_orth = float(np.linalg.norm(G_t, ord=2))
+        max_orth_err = max(max_orth_err, gamma_orth)
+        assert gamma_orth <= 1e-13, f"Final DGKS orthogonality loss ||Q_t^T Q_t - I_t||_2 = {gamma_orth:.3e} > 1e-13"
 
-        T_tridiag = np.diag(alphas[:s_cnt])
-        if s_cnt > 1:
-            off = betas[:s_cnt - 1]
+        T_tridiag = np.diag(alphas)
+        if t_steps > 1:
+            off = betas[:-1]
             T_tridiag = T_tridiag + np.diag(off, 1) + np.diag(off, -1)
         vals = np.linalg.eigvalsh(T_tridiag)
-        thetas.append(float(max(vals[-1], 0.0)))
-        steps_used.append(int(s_cnt))
+        theta_hat = float(max(vals[-1], 0.0))
 
-    theta_max = float(max(thetas))
-    norm_ek_2_kw = math.sqrt(theta_max / (1.0 - eps))
+        # Zero-extra-matvec float64 Rayleigh-Ritz and Lanczos factorization diagnostics
+        gamma_rr = float(np.linalg.norm(U_t @ U_t.T - T_tridiag, ord=2))
+        F_rows = W_t - (T_tridiag @ Q_t_rows)
+        F_rows[t_steps - 1] -= betas[t_steps - 1] * Q[t_steps]
+        gamma_fac = float(np.linalg.norm(F_rows, ord=2))
+        delta_fp_s = (gamma_fac + gamma_rr + gamma_orth * theta_hat) / (1.0 - gamma_orth) + 10.0 * float(t_steps) * u_mach * theta_hat
+        theta_safe_s = theta_hat + delta_fp_s
+
+        thetas_raw.append(theta_hat)
+        thetas_safe.append(float(theta_safe_s))
+        delta_fps.append(float(delta_fp_s))
+        gamma_facs.append(gamma_fac)
+        gamma_rrs.append(gamma_rr)
+        gamma_orths.append(gamma_orth)
+        restarts_list.append(int(n_restarts))
+        steps_used.append(int(t_steps))
+
+    assert steps_used == [t_steps] * r_starts, f"Expected full {t_steps} steps per start, got {steps_used}"
+    theta_max_raw = float(max(thetas_raw))
+    theta_safe_max = float(max(thetas_safe))
+    delta_fp_max = float(max(delta_fps))
+    gamma_fac_max = float(max(gamma_facs))
+    gamma_rr_max = float(max(gamma_rrs))
+    gamma_orth_max = float(max(gamma_orths))
+    n_restarts_total = int(sum(restarts_list))
+    norm_ek_2_kw = math.sqrt(theta_safe_max / (1.0 - eps))
     delta_spec_kw = math.sqrt(float(m)) * norm_ek_2_kw
     return {
         "delta_spec_kw": float(delta_spec_kw),
         "norm_ek_2_kw": float(norm_ek_2_kw),
-        "theta_max": theta_max,
-        "theta_starts": [float(v) for v in thetas],
+        "theta_max": theta_safe_max,
+        "theta_max_raw": theta_max_raw,
+        "theta_safe_max": theta_safe_max,
+        "theta_starts": [float(v) for v in thetas_safe],
+        "theta_raw_starts": [float(v) for v in thetas_raw],
+        "delta_fp_max": delta_fp_max,
+        "gamma_fac_max": gamma_fac_max,
+        "gamma_rr_max": gamma_rr_max,
+        "gamma_orth_max": gamma_orth_max,
+        "n_restarts_total": n_restarts_total,
         "t_steps_formula": int(t_steps),
         "steps_per_start": steps_used,
         "eta_fail_exact": float(eta_exact),
@@ -430,9 +496,14 @@ def _run_a1_mesh_seed_worker(args):
             "delta_spec_kw": kw_res["delta_spec_kw"],
             "norm_ek_2_kw": kw_res["norm_ek_2_kw"],
             "theta_max": kw_res["theta_max"],
+            "theta_max_raw": kw_res["theta_max_raw"],
+            "delta_fp_max": kw_res["delta_fp_max"],
+            "gamma_fac_max": kw_res["gamma_fac_max"],
+            "gamma_rr_max": kw_res["gamma_rr_max"],
             "cert_ms": cert_ms,
             "online_lift_ms": lift_ms,
             "max_orth_err": kw_res["max_orth_err"],
+            "n_restarts_total": float(kw_res["n_restarts_total"]),
             "steps_mean": float(np.mean(kw_res["steps_per_start"])),
         }
 
@@ -455,7 +526,7 @@ def _run_a1_mesh_seed_worker(args):
 
 
 def run_task_a1_kw_lanczos():
-    print("[Task A1] Running KW (1992 Thm 4.2b) Algorithm 2 (eps=0.05, r=2, eta<=1e-12, DGKS) + Algo 1 overlap (5-seed parallel)...", flush=True)
+    print("[Task A1] Running KW (1992 Thm 4.2a) Algorithm 2 (eps=0.05, r=2, eta<=1e-12, DGKS + Delta_fp) + Algo 1 overlap (5-seed parallel)...", flush=True)
     plate_specs = (
         ("M1", 0.025, 0.055, 18, 50, 20),
         ("T_c", 0.0165, 0.037, 30, 76, 26),
@@ -590,8 +661,13 @@ def run_task_a1_kw_lanczos():
             "k_min_lt_1": int(k_lt_1),
             "k_min_lt_025": int(k_lt_025),
             "max_orth_err_all": float(max(by_k[str(k)]["max_orth_err"]["max"] for k in k_list)),
+            "delta_fp_max_all": float(max(by_k[str(k)]["delta_fp_max"]["max"] for k in k_list)),
+            "gamma_fac_max_all": float(max(by_k[str(k)]["gamma_fac_max"]["max"] for k in k_list)),
+            "gamma_rr_max_all": float(max(by_k[str(k)]["gamma_rr_max"]["max"] for k in k_list)),
+            "n_restarts_total_all": int(round(sum(sum(r["n_restarts_total"] for r in a2_rows[k]) for k in k_list))),
             "by_k": by_k,
         }
+        assert mesh_summary["n_restarts_total_all"] == 0, f"{lbl}: nonzero restarts {mesh_summary['n_restarts_total_all']}"
 
         overlap_obj = None
         if is_ov:
@@ -640,7 +716,8 @@ def run_task_a1_kw_lanczos():
         print(
             f"  [Algo2 Plate {lbl:3s}] m={m:5d}, t={t_steps}, eta={eta_exact:.2e}, k_min={k_lt_1} "
             f"(d_kw={sk['delta_spec_kw']['mean']:.4f}, {sk['cert_ms']['mean']:.1f}ms, {sk['peak_ram_mb']:.2f}MB), "
-            f"k_0.25={k_lt_025} ({sk25['delta_spec_kw']['mean']:.4f}), max_orth={mesh_summary['max_orth_err_all']:.2e}",
+            f"k_0.25={k_lt_025} ({sk25['delta_spec_kw']['mean']:.4f}), max_orth={mesh_summary['max_orth_err_all']:.2e}, "
+            f"delta_fp_max={mesh_summary['delta_fp_max_all']:.2e}, restarts={mesh_summary['n_restarts_total_all']}",
             flush=True,
         )
 
@@ -693,21 +770,63 @@ def run_task_a1_kw_lanczos():
             "k_min_lt_1": int(k_lt_1),
             "k_min_lt_025": int(k_lt_025),
             "max_orth_err_all": float(max(by_k[str(k)]["max_orth_err"]["max"] for k in k_list)),
+            "delta_fp_max_all": float(max(by_k[str(k)]["delta_fp_max"]["max"] for k in k_list)),
+            "gamma_fac_max_all": float(max(by_k[str(k)]["gamma_fac_max"]["max"] for k in k_list)),
+            "gamma_rr_max_all": float(max(by_k[str(k)]["gamma_rr_max"]["max"] for k in k_list)),
+            "n_restarts_total_all": int(round(sum(sum(r["n_restarts_total"] for r in a2_rows[k]) for k in k_list))),
             "by_k": by_k,
         }
+        assert cant_obj["n_restarts_total_all"] == 0, f"{lbl}: nonzero restarts {cant_obj['n_restarts_total_all']}"
         cant_results[lbl] = cant_obj
         cpath.write_text(json.dumps(finite_json(cant_obj), indent=2, allow_nan=False) + "\n", encoding="utf-8")
         print(
             f"  [Algo2 Cant {lbl:7s}] m={m:5d}, t={t_steps}, k_min={k_lt_1} "
             f"(d_kw={by_k[str(k_lt_1)]['delta_spec_kw']['mean']:.4f}, {by_k[str(k_lt_1)]['cert_ms']['mean']:.1f}ms, {ram_a2:.2f}MB), "
-            f"k_0.25={k_lt_025}",
+            f"k_0.25={k_lt_025}, delta_fp_max={cant_obj['delta_fp_max_all']:.2e}, restarts={cant_obj['n_restarts_total_all']}",
             flush=True,
         )
+
+    global_delta_fp_max = float(max(
+        [v["delta_fp_max_all"] for v in plate_results.values()] + [v["delta_fp_max_all"] for v in cant_results.values()]
+    ))
+    global_gamma_fac_max = float(max(
+        [v["gamma_fac_max_all"] for v in plate_results.values()] + [v["gamma_fac_max_all"] for v in cant_results.values()]
+    ))
+    global_gamma_rr_max = float(max(
+        [v["gamma_rr_max_all"] for v in plate_results.values()] + [v["gamma_rr_max_all"] for v in cant_results.values()]
+    ))
+    global_max_orth_err = float(max(
+        [v["max_orth_err_all"] for v in plate_results.values()] + [v["max_orth_err_all"] for v in cant_results.values()]
+    ))
+    global_n_restarts_total = int(
+        sum(v["n_restarts_total_all"] for v in plate_results.values())
+        + sum(v["n_restarts_total_all"] for v in cant_results.values())
+    )
+    n_overlapping_configs = int(sum(len(ov_m) for ov_m in overlap_comp.values()))
+    n_overlapping_checks = int(n_overlapping_configs * len(SEEDS))
+    assert n_overlapping_configs == 9 and n_overlapping_checks == 45, (
+        f"Expected 9x5=45 overlapping pairs, got {n_overlapping_configs}x{len(SEEDS)}={n_overlapping_checks}"
+    )
+    assert global_n_restarts_total == 0
+    print(
+        f"  [Task A1 Audit] overlap_pairs={n_overlapping_checks} ({n_overlapping_configs}x{len(SEEDS)}), "
+        f"restarts={global_n_restarts_total}, max_orth={global_max_orth_err:.2e}, "
+        f"gamma_rr_max={global_gamma_rr_max:.2e}, gamma_fac_max={global_gamma_fac_max:.2e}, "
+        f"delta_fp_max={global_delta_fp_max:.2e}",
+        flush=True,
+    )
 
     return {
         "kw_params": {"eps": 0.05, "r_starts": 2, "eta_fail_target": 1e-12, "amp_factor": 1.0 / math.sqrt(0.95)},
         "unit_adjoint_rel_diff": float(adj_rel),
         "dense_tc_parity_max_diff": float(dense_tc_parity),
+        "n_overlapping_configs": n_overlapping_configs,
+        "n_overlapping_checks": n_overlapping_checks,
+        "global_delta_fp_max": global_delta_fp_max,
+        "global_gamma_fac_max": global_gamma_fac_max,
+        "global_gamma_rr_max": global_gamma_rr_max,
+        "global_max_orth_err": global_max_orth_err,
+        "global_n_restarts_total": global_n_restarts_total,
         "plate_meshes": plate_results,
         "overlapping_algo1_vs_algo2": overlap_comp,
         "cantilever_meshes": cant_results,
@@ -1449,7 +1568,15 @@ def generate_rev12_tex(data):
         r"\centering",
         r"\scriptsize",
         r"\setlength{\tabcolsep}{1.25pt}",
-        r"\caption{High-probability Algorithm~2 (Kuczy\'nski and Wo\'zniakowski~\cite{kuczynski1992estimating}, Theorem~4.2(b); $\varepsilon=0.05$, $r=2$ independent starts, $\eta_{\rm fail}\le 10^{-12}$, DGKS full reorthogonalization with $\max\|Q^T Q - I\|_2 \le 10^{-13}$, zero Ritz early stopping) complementary cantilever scaling and overlapping deterministic verification (perforated plate M1--M5 KW metrics appear in \supptab{tab:opres-rev11-cert-scaling}B). \textbf{(A)} Scalable Algorithm~2 bounds $\delta_{\rm spec,KW}^{(k)} := \sqrt{M\,\theta_{\max}/(1-\varepsilon)}$ on $4:1$ Cantilever $\mathcal{T}_c, \mathcal{T}_f$ ($2{,}412$--$7{,}430$ free DOFs, five locked seeds). \textbf{(B)} On all five overlapping plate meshes (M1, $\mathcal{T}_c$, M2, M3, $\mathcal{T}_f$) at both $k=4$ and $k=k_{\min}$, deterministic $\delta_\infty^{(k)}\le \delta_{\rm spec,KW}^{(k)}$ holds $100.0\%$ across all $50$ mesh--seed--cycle pairs, while Plate M5 ($"
+        r"\caption{High-probability Algorithm~2 (Kuczy\'nski and Wo\'zniakowski~\cite{kuczynski1992estimating}, Theorem~4.2(a); $\varepsilon=0.05$, $r=2$ independent starts, $\eta_{\rm fail}\le 10^{-12}$, DGKS full reorthogonalization with $\max\|Q^T Q - I\|_2 \le "
+        + _fmt_sci_math(a1["global_max_orth_err"])
+        + r"\le 10^{-13}$, zero Ritz early stopping with scale-aware orthogonal random restart [$0$ restarts on all reported meshes], and zero-extra-matvec float64 factorization/Rayleigh--Ritz guard $\max\Delta_{\rm fp}="
+        + _fmt_sci_math(a1["global_delta_fp_max"])
+        + r"$) complementary cantilever scaling and overlapping deterministic verification (perforated plate M1--M5 KW metrics appear in \supptab{tab:opres-rev11-cert-scaling}B). \textbf{(A)} Scalable Algorithm~2 bounds $\delta_{\rm spec,KW}^{(k)} := \sqrt{M\,\theta_{\rm safe,\max}/(1-\varepsilon)}$ on $4:1$ Cantilever $\mathcal{T}_c, \mathcal{T}_f$ ($2{,}412$--$7{,}430$ free DOFs, five locked seeds). \textbf{(B)} On all five overlapping plate meshes (M1, $\mathcal{T}_c$, M2, M3, $\mathcal{T}_f$) at $k=4$ and $k=k_{\min}$, deterministic $\delta_\infty^{(k)}\le \delta_{\rm spec,KW}^{(k)}$ holds $100.0\%$ across all $"
+        + str(a1["n_overlapping_checks"])
+        + r"$ overlapping mesh--seed--cycle pairs ($"
+        + str(a1["n_overlapping_configs"])
+        + r"$ distinct $(\text{mesh},k)$ configurations $\times 5$ seeds, as $k_{\min}=4$ coincides with $k=4$ on M1), while Plate M5 ($"
         + f"{m5['free_dofs']:,}"
         + r"$ DOFs, $t="
         + str(m5["t_steps"])
@@ -1470,7 +1597,7 @@ def generate_rev12_tex(data):
         r"\fitcmametable{%",
         r"\begin{tabular}{lrrrrrrrrrr}",
         r"\toprule",
-        r"\multicolumn{11}{l}{\textbf{(A) Algorithm~2 (Kuczy\'nski--Wo\'zniakowski 1992 Thm.\ 4.2b, $\varepsilon=0.05$, $r=2$, $\eta_{\rm fail}\le 10^{-12}$): $4:1$ Cantilever $\mathcal{T}_c,\mathcal{T}_f$ (Plate M1--M5 in \supptab{tab:opres-rev11-cert-scaling}B):}} \\",
+        r"\multicolumn{11}{l}{\textbf{(A) Algorithm~2 (Kuczy\'nski--Wo\'zniakowski 1992 Thm.\ 4.2a, $\varepsilon=0.05$, $r=2$, $\eta_{\rm fail}\le 10^{-12}$, $\Delta_{\rm fp}$-guarded, $0$ restarts): $4:1$ Cantilever $\mathcal{T}_c,\mathcal{T}_f$ (Plate M1--M5 in \supptab{tab:opres-rev11-cert-scaling}B):}} \\",
         r"Mesh & $M$ & $t(M)$ & $\eta_{\rm fail}$ & $k_{\min}$ ($<\!1$) & $\delta_{\rm spec,KW}^{(k_{\min})}$ & Cert (ms) & $k_{0.25}$ & $\delta_{\rm spec,KW}^{(k_{0.25})}$ & RAM (MB) & Lift ($k_{\min}$) / $\widehat\rho_{\rm cert}$ (ms) \\",
         r"\midrule",
     ]

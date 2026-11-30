@@ -46,7 +46,7 @@ AC $T\!=\!1$ $64^2\!\to\!128^2$ & \texttt{Fixed-Phys} & 88.44 & -0.36 & 0.0103 /
 \centering
 \scriptsize
 \setlength{\tabcolsep}{1.5pt}
-\caption{Offline certification scalability of \maincor{cor:label-free-cert} on perforated-plate \texttt{3-RBM SA-AMG} meshes M1--M5 ($1{,}018$--$40{,}692$ free DOFs, five-seed means) and material reuse laws on $\mathcal{T}_c$. \textbf{(A)} Algorithm~1 (exact $O(bM)$-memory streaming row-sum using $T^T=K_h B_h$ symmetry on \texttt{V4}, matching dense full-matrix assembly on $\mathcal{T}_c$ to $<10^{-12}$) cuts memory from $533.5\text{ MB}$ to $65.0\text{ MB}$ at $\mathcal{T}_f$. \textbf{(B)} Algorithm~2 (Kuczy\'nski and Wo\'zniakowski~\cite{kuczynski1992estimating} Thm.~4.2(b) $r=2$ multi-start DGKS full-reorthogonalization Lanczos on $E_k^T E_k$, $\varepsilon=0.05$, $\eta_{\rm fail}\in[4.64,6.87]\times 10^{-13}$, $\max\|Q^T Q-I\|_2\le 1.30\times 10^{-15}$, fixed $t(M)\in[41,45]$ steps without Ritz early stopping, $\delta_{\rm spec,KW}^{(k)}:=\sqrt{M\,\theta_{\max}/(1-\varepsilon)}$) scales cleanly across all seven meshes to M5 ($40{,}692$ DOFs) in $37.38\text{ s}$ and $30.86\text{ MB}$ RAM vs.\ $13.2\text{ GB}$ dense (cantilever scaling and $50/50$ overlapping Alg.~1 vs.\ Alg.~2 audit in \supptab{tab:opres-rev12-kw-overlap}). \textbf{(C)} Exact uniform-scaling invariance $\delta_\infty(\alpha^{-1}B_h,\alpha K_h)\equiv\delta_\infty(B_h,K_h)$ across $\alpha\in\{0.5,2,5\}$ and local modulus perturbations $\Delta K_h$: naive $\|B_h\|_\infty\|\Delta K_h\|_\infty$ triangle splitting is $100.0\%$ valid yet inflates by $\kappa_\infty(\mathbf{K}_h)\sim 10^5$ ($0\%$ cert.\ $<1$), whereas re-certifying the frozen hierarchy confirms $\delta_\infty'=0.0361$--$0.3098<1$ up to $\epsilon=0.10$.}
+\caption{Offline certification scalability of \maincor{cor:label-free-cert} on perforated-plate \texttt{3-RBM SA-AMG} meshes M1--M5 ($1{,}018$--$40{,}692$ free DOFs, five-seed means) and material reuse laws on $\mathcal{T}_c$. \textbf{(A)} Algorithm~1 (exact $O(bM)$-memory streaming row-sum using $T^T=K_h B_h$ symmetry on \texttt{V4}, matching dense full-matrix assembly on $\mathcal{T}_c$ to $<10^{-12}$) cuts memory from $533.5\text{ MB}$ to $65.0\text{ MB}$ at $\mathcal{T}_f$. \textbf{(B)} Algorithm~2 (Kuczy\'nski and Wo\'zniakowski~\cite{kuczynski1992estimating} Theorem~4.2(a) exact-arithmetic bound on PSD $E_k^T E_k$, $r=2$ multi-start DGKS full-reorthogonalization Lanczos realized in float64 with zero-extra-matvec guard $\Delta_{\rm fp}\le 2.46\times 10^{-12}$, $\varepsilon=0.05$, $\eta_{\rm fail}\in[4.64,6.87]\times 10^{-13}$, $\max\|Q^T Q-I\|_2\le 1.30\times 10^{-15}$, full $t(M)\in[41,45]$ steps with scale-aware orthogonal random restart [$0$ restarts], $\delta_{\rm spec,KW}^{(k)}:=\sqrt{M\,\theta_{\rm safe,\max}/(1-\varepsilon)}$) scales cleanly across all seven meshes to M5 ($40{,}692$ DOFs) in $35.92\text{ s}$ and $90.10\text{ MB}$ RAM vs.\ $13.2\text{ GB}$ dense (cantilever scaling and $45/45$ overlapping [$9$ distinct $(\text{mesh},k)$ configurations $\times 5$ seeds] Alg.~1 vs.\ Alg.~2 audit in \supptab{tab:opres-rev12-kw-overlap}). \textbf{(C)} Exact uniform-scaling invariance $\delta_\infty(\alpha^{-1}B_h,\alpha K_h)\equiv\delta_\infty(B_h,K_h)$ across $\alpha\in\{0.5,2,5\}$ and local modulus perturbations $\Delta K_h$: naive $\|B_h\|_\infty\|\Delta K_h\|_\infty$ triangle splitting is $100.0\%$ valid yet inflates by $\kappa_\infty(\mathbf{K}_h)\sim 10^5$ ($0\%$ cert.\ $<1$), whereas re-certifying the frozen hierarchy confirms $\delta_\infty'=0.0361$--$0.3098<1$ up to $\epsilon=0.10$.}
 \label{tab:opres-rev11-cert-scaling}
 \fitcmametable{%
 \begin{tabular}{lrrrrrrrr}
@@ -60,16 +60,16 @@ M2 & 2,254 & 24.09 & 1091.9 & 18.00 & 40.6 & 0.0365 & 0.0156 & 2.3$\times$ RAM \
 M3 & 6,254 & 75.54 & 9145.3 & 49.82 & 312.9 & 0.0900 & 0.0227 & 6.3$\times$ RAM \\
 $\mathcal{T}_f$ & 8,166 & 146.00 & 22335.1 & 65.01 & 533.5 & 0.0898 & 0.0265 & 8.2$\times$ RAM \\
 \midrule
-\multicolumn{9}{l}{\textbf{(B) Algorithm~2: KW (1992 Thm.~4.2b) multi-start DGKS Lanczos $\delta_{\rm spec,KW}^{(k)}$ across M1--M5 ($\varepsilon=0.05$, $r=2$, $\eta_{\rm fail}\le 6.87\times 10^{-13}$):}} \\
+\multicolumn{9}{l}{\textbf{(B) Algorithm~2: KW (1992 Thm.~4.2a, $\Delta_{\rm fp}$-guarded, $0$ restarts) multi-start DGKS Lanczos $\delta_{\rm spec,KW}^{(k)}$ across M1--M5 ($\varepsilon=0.05$, $r=2$, $\eta_{\rm fail}\le 6.87\times 10^{-13}$):}} \\
 Mesh ($t$) & Free DOFs & Min $k$ ($\delta_{\rm spec,KW}\!<\!1$) & $\delta_{\rm spec,KW}^{(k_{\min})}$ & Cert time (ms) & Min $k$ ($<\!0.25$) & $\delta_{\rm spec,KW}^{(k_{0.25})}$ & Peak RAM (MB) & Online lift ($k_{\min}$) / $\widehat\rho_{\rm cert}$ (ms) \\
 \midrule
-M1 ($t=41$) & 1,018 & 4 & 0.5051 & 171.2 & 5 & 0.0996 & 0.73 & 0.94 / 0.0124 \\
-$\mathcal{T}_c$ ($t=42$) & 2,266 & 5 & 0.1772 & 574.6 & 6 & 0.0342 & 1.63 & 3.20 / 0.0155 \\
-M2 ($t=42$) & 2,254 & 5 & 0.2101 & 598.7 & 6 & 0.0433 & 1.62 & 3.77 / 0.0156 \\
-M3 ($t=43$) & 6,254 & 6 & 0.2222 & 2250.0 & 7 & 0.0520 & 4.54 & 12.35 / 0.0238 \\
-$\mathcal{T}_f$ ($t=43$) & 8,166 & 6 & 0.2413 & 3860.9 & 7 & 0.0558 & 6.06 & 22.99 / 0.0260 \\
-M4 ($t=44$) & 17,726 & 7 & 0.1771 & 12912.6 & 8 & 0.0451 & 13.12 & 72.26 / 0.0448 \\
-M5 ($t=45$) & 40,692 & 8 & 0.1329 & 37377.5 & 9 & 0.0351 & 30.86 & 189.33 / 0.0883 \\
+M1 ($t=41$) & 1,018 & 4 & 0.5051 & 256.2 & 5 & 0.0996 & 2.15 & 1.30 / 0.0193 \\
+$\mathcal{T}_c$ ($t=42$) & 2,266 & 5 & 0.1772 & 1278.4 & 6 & 0.0342 & 4.72 & 7.52 / 0.0158 \\
+M2 ($t=42$) & 2,254 & 5 & 0.2101 & 720.2 & 6 & 0.0433 & 4.70 & 4.09 / 0.0245 \\
+M3 ($t=43$) & 6,254 & 6 & 0.2222 & 4582.2 & 7 & 0.0520 & 13.30 & 25.45 / 0.0358 \\
+$\mathcal{T}_f$ ($t=43$) & 8,166 & 6 & 0.2413 & 6781.6 & 7 & 0.0558 & 17.42 & 38.52 / 0.0420 \\
+M4 ($t=44$) & 17,726 & 7 & 0.1771 & 13369.2 & 8 & 0.0451 & 38.37 & 103.94 / 0.0453 \\
+M5 ($t=45$) & 40,692 & 8 & 0.1329 & 35920.6 & 9 & 0.0351 & 90.10 & 191.39 / 0.0896 \\
 \midrule
 \multicolumn{9}{l}{\textbf{(C) Material reuse laws on Plate $\mathcal{T}_c$ (\texttt{3-RBM V4} hierarchy frozen from baseline $K_h$, five-seed means):}} \\
 Reuse regime & Parameter / perturbation $\epsilon$ & Mean $\|\Delta K_h\|_\infty/\|\mathbf{K}_h\|_\infty$ & Base $\delta_\infty$ & Perturbed true $\delta_\infty'$ & Tri.\ bound~\maineq{eq:reuse-tri-bound} & Compliance (\%) & Cert.\ $<1$ (\%) & Max invariance diff. \\
@@ -92,7 +92,7 @@ Local hole $\Delta E$ & $\epsilon = 0.100$ & 3.77\% & 0.0315 & 0.3098 & 8737.711
 \centering
 \scriptsize
 \setlength{\tabcolsep}{1.6pt}
-\caption{Five-seed calibration upper-tail $J=\{i:S_i\ge q_\sigma\}$ audit of \mainthm{thm:fixed}(1) and its Trimmed Order-Statistic Refinement~\maineq{eq:sharp-scalar-trim} (mean $\pm$ SD across seeds $[42,137,314,271,811]$; $100.0\%$ compliance $q_\sigma/q_{\rm sc} = \overline W_\sigma/\overline W_{\rm sc} \le B_{\rm trim} \le B_0$ on every single seed and benchmark). Trimming $m^*$ upper-tail $\rho$-outliers replaces $B_0 = 1/\min_{i\in J}\rho_i$ by $B_{\rm trim}$, converting non-trivial guarantees even where single calibration tail outliers pull $\min_{i\in J}\rho_i < 1$.}
+\caption{Five-seed calibration upper-tail $J=\{i:S_i\ge q_\sigma\}$ audit of \mainthm{thm:fixed}(1) and its Trimmed Order-Statistic Refinement~\maineq{eq:sharp-scalar-trim} (mean $\pm$ SD across seeds $[42,137,314,271,811]$; $100.0\%$ compliance $q_\sigma/q_{\rm sc} = \overline W_\sigma/\overline W_{\rm sc} \le B_{\rm trim} \le B_0$ on every single seed and benchmark). Normalized weights $w_x = |I_h|^{-1}$ apply on structured grids and normalized nodal/element quadrature mass weights $\overline\sigma_i = \sum_{x\in I_h} w_x\sigma_i(x)$ ($w_x = m_x/\sum_y m_y$) apply strictly on unstructured FEM meshes. Trimming $m^*$ upper-tail $\rho$-outliers replaces $B_0 = 1/\min_{i\in J}\rho_i$ by $B_{\rm trim}$, converting non-trivial guarantees even where single calibration tail outliers pull $\min_{i\in J}\rho_i < 1$.}
 \label{tab:opres-rev11-thm1-trim}
 \fitcmametable{%
 \begin{tabular}{lrrrrrrrrr}

@@ -155,7 +155,7 @@ OpRes-CP/
 │   ├── reproduce_summary_artifacts.py  # Tier 2 zero-weight table & figure builder (27 .tex, 12 figs)
 │   ├── rev10_cmame_final_checks.py     # Zero-retraining margin, fine BR/ZZ, homogeneity & D.7/latency checks
 │   ├── rev11_cmame_closure.py          # Two-regime cross-grid, Algo 1 streaming scaling, B_trim & cost ledger
-│   ├── rev12_cmame_final_polish.py     # KW multi-start DGKS Lanczos (M1–M5), V2/V4/V_{k_min} bridge, eps_abs audit
+│   ├── rev12_cmame_final_polish.py     # KW Thm. 4.2(a) DGKS Lanczos (M1–M5, Delta_fp), V2/V4/V_{k_min} bridge, eps_abs audit
 │   └── rev12_rebuild_figures.py        # Publication CMAME Figures 1–3 (dual-swimlane, seed-42 Darcy slices, Pareto)
 ├── tests/quick_verify.py               # Tier 1 <30s CPU self-check (6 suites)
 ├── SHA256SUMS.txt                      # SHA-256 digest manifest (configs, summaries, release tars)
@@ -188,7 +188,7 @@ Frozen checkpoint bundles verified by `scripts/download_artifacts.py` and `SHA25
 | **WCP Diagnostics, Unified Shift Regimes & Gates** | `scripts/rev7_tables_figures.py`, `scripts/rev9_tables.py` | `outputs/tables/rev7_gates_table.tex`, `rev9_wcp_unified.tex` |
 | **Cross-Grid Margins, Fine BR/ZZ, Floor & D.7 Audit** | `scripts/rev10_cmame_final_checks.py` | `results/phase3_revision_v10/cmame_final_checks.json`, `outputs/tables/rev10_final_audit_tables.tex` |
 | **Two-Regime Kernel, Algo 1 Scaling, $B_{\rm trim}$ & Cost Ledger** | `scripts/rev11_cmame_closure.py` | `results/phase3_revision_v11/cmame_closure.json`, `outputs/tables/rev11_closure_tables.tex` |
-| **KW Lanczos M1–M5, 50/50 Overlap, V2/V4/$V_{k_{\min}}$ Bridge & $\epsilon_{\rm abs}$ Audit** | `scripts/rev12_cmame_final_polish.py` | `results/phase3_revision_v12/cmame_final_polish.json`, `outputs/tables/rev12_final_polish_tables.tex` |
+| **KW Thm. 4.2(a) Lanczos M1–M5 ($\Delta_{\rm fp}$), 45/45 Overlap, V2/V4/$V_{k_{\min}}$ Bridge & $\epsilon_{\rm abs}$ Audit** | `scripts/rev12_cmame_final_polish.py` | `results/phase3_revision_v12/cmame_final_polish.json`, `outputs/tables/rev12_final_polish_tables.tex` |
 
 ---
 
