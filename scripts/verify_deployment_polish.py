@@ -1486,7 +1486,7 @@ def run_task_a3_eps_and_weights(a1_data, a2_data, workers=6):
     wp_dof = np.repeat(mesh_pc["nodal_area"][mesh_pc["free_nodes"]], 2); wp_dof /= wp_dof.sum()
     wp_tri = mesh_pc["areas"] / mesh_pc["areas"].sum()
 
-    from rev11_cmame_closure import _audit_cal_upper_tail_trim
+    from verify_theory_certification import _audit_cal_upper_tail_trim
     fdp = mesh_pc["free_dofs"]
     mass_disp = _audit_cal_upper_tail_trim((pred_p42 - up_tr42).reshape(len(up_tr42), -1)[:, fdp], sc_pd42.reshape(len(up_tr42), -1)[:, fdp], wp_dof)
     unif_disp = _audit_cal_upper_tail_trim((pred_p42 - up_tr42).reshape(len(up_tr42), -1)[:, fdp], sc_pd42.reshape(len(up_tr42), -1)[:, fdp], np.full(len(fdp), 1.0 / len(fdp)))
